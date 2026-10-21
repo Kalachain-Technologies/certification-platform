@@ -394,6 +394,10 @@
               <input type="text" id="theme">
             </div>
           </div>
+          <div class="full">
+            <label>Collaborating University / Institution (optional)</label>
+            <input type="text" id="collaboratingInstitution" placeholder="Shown as &quot;in collaboration with …&quot; on the certificate">
+          </div>
           <div>
             <label>Convener Name</label>
             <input type="text" id="convenerName">
@@ -488,6 +492,10 @@
               </select>
               <input type="text" id="eval-theme">
             </div>
+          </div>
+          <div class="full">
+            <label>Collaborating University / Institution (optional)</label>
+            <input type="text" id="eval-collaboratingInstitution" placeholder="Shown as &quot;in collaboration with …&quot; on the certificate">
           </div>
           <div>
             <label>Convener Name</label>
@@ -818,6 +826,7 @@ async function requireAuth() {
       workshopDate,
       theme: document.getElementById("theme").value,
       themeLabel: document.getElementById("themeLabel").value,
+      collaboratingInstitution: document.getElementById("collaboratingInstitution").value,
       convenerName: document.getElementById("convenerName").value,
       convenerTitle: document.getElementById("convenerTitle").value,
     };
@@ -894,6 +903,7 @@ async function requireAuth() {
       workshopByLabel: document.getElementById("eval-workshopByLabel").value,
       theme: document.getElementById("eval-theme").value,
       themeLabel: document.getElementById("eval-themeLabel").value,
+      collaboratingInstitution: document.getElementById("eval-collaboratingInstitution").value,
       convenerName: document.getElementById("eval-convenerName").value,
       convenerTitle: document.getElementById("eval-convenerTitle").value,
       evaluatorName: document.getElementById("eval-evaluatorName").value,

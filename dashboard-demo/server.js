@@ -99,7 +99,7 @@ app.get("/api/participants", async (req, res) => {
 app.post("/api/participants", async (req, res) => {
   const {
     name, email, workshopName, workshopBy, workshopByLabel, workshopDate, workshopEndDate,
-    theme, themeLabel, convenerName, convenerTitle,
+    theme, themeLabel, convenerName, convenerTitle, collaboratingInstitution,
   } = req.body;
   if (!name || !email || !workshopName || !workshopBy) {
     return res.status(400).json({ error: "name, email, workshopName, and workshopBy are required" });
@@ -119,6 +119,7 @@ app.post("/api/participants", async (req, res) => {
       theme_label: theme ? (themeLabel || "Theme") : null,
       convener_name: convenerName || null,
       convener_title: convenerTitle || null,
+      collaborating_institution: collaboratingInstitution || null,
     }])
     .select();
   if (error) return res.status(500).json({ error: error.message });
@@ -197,7 +198,7 @@ app.get("/api/evaluations", async (req, res) => {
 app.post("/api/evaluations", async (req, res) => {
   const {
     participantId, participantName, email, eventName,
-    workshopBy, workshopByLabel, theme, themeLabel, convenerName, convenerTitle,
+    workshopBy, workshopByLabel, theme, themeLabel, convenerName, convenerTitle, collaboratingInstitution,
     evaluatorName, evaluatorTitle, marksTotal, marksMax, grade,
     evaluationParameters, comments, audioFeedbackUrl,
   } = req.body;
@@ -223,6 +224,7 @@ app.post("/api/evaluations", async (req, res) => {
       theme_label: theme ? (themeLabel || "Theme") : null,
       convener_name: convenerName || null,
       convener_title: convenerTitle || null,
+      collaborating_institution: collaboratingInstitution || null,
       evaluator_name: evaluatorName,
       evaluator_title: evaluatorTitle || "Evaluator",
       marks_total: marksTotal || null,
@@ -415,6 +417,7 @@ app.post("/api/participants/bulk-upload", upload.single("file"), async (req, res
       ? "Chief Resource Person"
       : getField(row, "Resource Person Type", "Workshop By Label", "Workshop By Type");
     const workshopDate = getField(row, "Workshop Date", "Date");
+    const collaboratingInstitution = getField(row, "Collaborating Institution", "Collaborating University", "Institution", "University");
 
     if (!name || !email || !workshopName || !workshopBy) {
       skipped.push({ row: i + 2, reason: "Missing required field(s): Name, Email, Workshop Name, or Resource Person" });
@@ -429,6 +432,7 @@ app.post("/api/participants/bulk-upload", upload.single("file"), async (req, res
       workshop_by: workshopBy,
       workshop_by_label: workshopByLabel === "Chief Resource Person" ? "Chief Resource Person" : "Resource Person",
       workshop_date: workshopDate || null,
+      collaborating_institution: collaboratingInstitution || null,
       // approval_status and certificate_status default to Pending/NotIssued
       // via the table's own column defaults -- not set here on purpose.
     });
