@@ -183,6 +183,26 @@
   .meta-value { color: var(--ink); font-weight: 700; font-size: 15px; }
   .grade-badge { color: var(--gold-deep); }
 
+  .score-card {
+    display: grid; grid-template-columns: repeat(3, 1fr);
+    margin-bottom: 12px; border: 1px solid var(--card-border); border-radius: 8px;
+    background: var(--card-bg); overflow: hidden; position: relative; z-index: 1;
+  }
+  .score-cell {
+    padding: 12px 10px; text-align: center; display: flex; flex-direction: column; gap: 3px;
+    border-right: 1px solid var(--card-border); min-width: 0;
+  }
+  .score-cell:last-child { border-right: 0; }
+  .score-total { background: var(--paper); }
+  .score-label {
+    color: var(--ink-soft); font-weight: 600; font-size: 10.5px; letter-spacing: 1px;
+    text-transform: uppercase; font-family: Arial, sans-serif;
+  }
+  .score-value { color: var(--ink); font-weight: 700; font-size: 22px; line-height: 1.1; }
+  .score-max { font-size: 13px; color: var(--ink-soft); font-weight: 600; }
+  .score-sub { font-size: 11px; color: var(--ink-soft); font-family: Arial, sans-serif; }
+  .score-total .score-sub { font-weight: 700; font-size: 12px; }
+
   .section-title {
     font-size: 12px; letter-spacing: 2px; text-transform: uppercase; color: var(--gold-deep);
     text-align: center; margin-bottom: 4px; font-weight: 700; font-family: Arial, sans-serif;
@@ -358,6 +378,13 @@
     .meta-label { font-size: 9.5px; letter-spacing: 0.6px; }
     .meta-value { font-size: 13.5px; }
 
+    .score-cell { padding: 10px 4px; }
+    .score-label { font-size: 9px; letter-spacing: 0.5px; }
+    .score-value { font-size: 18px; }
+    .score-max { font-size: 11px; }
+    .score-sub { font-size: 9.5px; }
+    .score-total .score-sub { font-size: 10.5px; }
+
     .section-title { font-size: 11px; }
     .section-subtitle { font-size: 9.5px; margin-bottom: 12px; }
     .signature-block { margin-top: 4px; padding-top: 0; }
@@ -413,8 +440,8 @@
   // Correct common misspellings of "Evaluator"/"Evaluation" typed into the
   // admin panel (e.g. "Chief evaluater"), so already-saved records display right.
   function fixEvaluatorSpelling(str) {
-    return String(str ?? "").replace(/([Ee])val(?:u|ua|au|uat)?(?:at|t)(e|o|a)r/g, "$1valuator")
-      .replace(/([Ee])val(?:u|ua|au)?(?:at|t)ion/g, "$1valuation");
+    return String(str ?? "").replace(/\b([Ee])val(?:u|ua|au|uat)?(?:at|t)(e|o|a)r\b/g, "$1valuator")
+      .replace(/\b([Ee])val(?:u|ua|au)?(?:at|t)ion\b/g, "$1valuation");
   }
 
   function escapeHtml(str) {
@@ -516,7 +543,27 @@
       ? new Date(row.created_at).toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric" })
       : "";
 
-    const gradeRow = isEvaluation ? `
+    // Performance (max 70) + Viva (max 30) breakdown. Older evaluations without
+    // these marks fall back to the single grade row below.
+    const hasBreakdown = isEvaluation && (row.performance_marks != null || row.viva_marks != null);
+    const scoreCell = (label, scored, max, extraClass = "") => `
+        <div class="score-cell ${extraClass}">
+            <span class="score-label">${label}</span>
+            <span class="score-value">${scored != null ? escapeHtml(String(scored)) : "–"}<span class="score-max">/${max}</span></span>
+            <span class="score-sub">Max ${max} · Scored ${scored != null ? escapeHtml(String(scored)) : "–"}</span>
+        </div>`;
+    const scoreCard = hasBreakdown ? `
+    <div class="score-card">
+        ${scoreCell("Performance", row.performance_marks, 70)}
+        ${scoreCell("Viva", row.viva_marks, 30)}
+        <div class="score-cell score-total">
+            <span class="score-label">Total · Grade</span>
+            <span class="score-value">${escapeHtml(String(row.marks_total ?? (row.performance_marks || 0) + (row.viva_marks || 0)))}<span class="score-max">/${escapeHtml(String(row.marks_max || 100))}</span></span>
+            <span class="score-sub grade-badge">Grade ${escapeHtml(row.grade || "–")}</span>
+        </div>
+    </div>` : "";
+
+    const gradeRow = isEvaluation && !hasBreakdown ? `
         <div class="meta-item">
             <span class="meta-label">Grading Evaluation Tier</span>
             <span class="meta-value grade-badge">${escapeHtml(row.grade || "")}${row.marks_total ? ` (${escapeHtml(String(row.marks_total))}/${escapeHtml(String(row.marks_max || 100))})` : ""}</span>
@@ -585,6 +632,8 @@
         <p class="statement">${isEvaluation ? "registered, participated and presented the assigned work" : "registered and participated"}</p>
         <p class="course">${escapeHtml(eventName || "")}</p>
     </div>
+
+    ${scoreCard}
 
     <div class="meta-grid">
         ${gradeRow}

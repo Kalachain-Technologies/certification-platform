@@ -514,8 +514,16 @@
             <input type="text" id="eval-evaluatorTitle" placeholder="e.g. Chief Evaluator">
           </div>
           <div>
-            <label>Marks (out of 100)</label>
-            <input type="number" id="eval-marksTotal" min="0" max="100">
+            <label>Performance (Max 70) — Scored</label>
+            <input type="number" id="eval-performanceMarks" min="0" max="70" step="1" placeholder="0–70">
+          </div>
+          <div>
+            <label>Viva (Max 30) — Scored</label>
+            <input type="number" id="eval-vivaMarks" min="0" max="30" step="1" placeholder="0–30">
+          </div>
+          <div>
+            <label>Total Marks (out of 100)</label>
+            <input type="text" id="eval-marksTotal" readonly placeholder="Auto: Performance + Viva">
           </div>
           <div>
             <label>Grade</label>
@@ -884,11 +892,26 @@ async function requireAuth() {
         <tr>
           <td data-label="Name" class="name-cell">${escapeHtml(e.participant_name)}</td>
           <td data-label="Event">${escapeHtml(e.event_name)}</td>
-          <td data-label="Grade">${escapeHtml(e.grade)}${e.marks_total ? `<span class="sub">${e.marks_total}/${e.marks_max}</span>` : ""}</td>
+          <td data-label="Grade">${escapeHtml(e.grade)}${e.marks_total ? `<span class="sub">${e.marks_total}/${e.marks_max}</span>` : ""}${(e.performance_marks != null || e.viva_marks != null) ? `<span class="sub">Performance ${e.performance_marks ?? "–"}/70 · Viva ${e.viva_marks ?? "–"}/30</span>` : ""}</td>
           <td data-label="Certificate">${certCell}</td>
         </tr>`;
     }).join("");
   }
+
+  // Performance (max 70) + Viva (max 30) = Total (out of 100), shown live.
+  function readMark(id) {
+    const v = document.getElementById(id).value.trim();
+    return v === "" ? null : Number(v);
+  }
+  function updateMarksTotal() {
+    const p = readMark("eval-performanceMarks");
+    const v = readMark("eval-vivaMarks");
+    document.getElementById("eval-marksTotal").value =
+      (p === null && v === null) ? "" : `${(p || 0) + (v || 0)} / 100`;
+  }
+  ["eval-performanceMarks", "eval-vivaMarks"].forEach((id) =>
+    document.getElementById(id).addEventListener("input", updateMarksTotal));
+  document.getElementById("evaluation-form").addEventListener("reset", () => setTimeout(updateMarksTotal));
 
   document.getElementById("evaluation-form").addEventListener("submit", async (e) => {
     e.preventDefault();
@@ -908,7 +931,8 @@ async function requireAuth() {
       convenerTitle: document.getElementById("eval-convenerTitle").value,
       evaluatorName: document.getElementById("eval-evaluatorName").value,
       evaluatorTitle: document.getElementById("eval-evaluatorTitle").value,
-      marksTotal: parseInt(document.getElementById("eval-marksTotal").value) || null,
+      performanceMarks: readMark("eval-performanceMarks"),
+      vivaMarks: readMark("eval-vivaMarks"),
       grade: document.getElementById("eval-grade").value,
       comments: document.getElementById("eval-comments").value,
       audioFeedbackUrl: document.getElementById("eval-audioUrl").value,

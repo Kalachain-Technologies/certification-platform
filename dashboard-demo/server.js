@@ -198,15 +198,15 @@ app.get("/api/evaluations", async (req, res) => {
 // Correct common misspellings of "Evaluator"/"Evaluation" (e.g. "Chief evaluater")
 // before they are saved and printed on a certificate.
 function fixEvaluatorSpelling(str) {
-  return String(str ?? "").replace(/([Ee])val(?:u|ua|au|uat)?(?:at|t)(e|o|a)r/g, "$1valuator")
-    .replace(/([Ee])val(?:u|ua|au)?(?:at|t)ion/g, "$1valuation");
+  return String(str ?? "").replace(/\b([Ee])val(?:u|ua|au|uat)?(?:at|t)(e|o|a)r\b/g, "$1valuator")
+    .replace(/\b([Ee])val(?:u|ua|au)?(?:at|t)ion\b/g, "$1valuation");
 }
 
 app.post("/api/evaluations", async (req, res) => {
   const {
     participantId, participantName, email, eventName,
     workshopBy, workshopByLabel, theme, themeLabel, convenerName, convenerTitle, collaboratingInstitution,
-    evaluatorName, evaluatorTitle, marksTotal, marksMax, grade,
+    evaluatorName, evaluatorTitle, marksTotal, marksMax, performanceMarks, vivaMarks, grade,
     evaluationParameters, comments, audioFeedbackUrl,
   } = req.body;
 
@@ -214,6 +214,17 @@ app.post("/api/evaluations", async (req, res) => {
     return res.status(400).json({
       error: "participantName, email, eventName, workshopBy, evaluatorName, and grade are required",
     });
+  }
+
+  // Performance is marked out of 70 and Viva out of 30 (total out of 100).
+  const toMark = (v) => (v === undefined || v === null || v === "" ? null : Number(v));
+  const performance = toMark(performanceMarks);
+  const viva = toMark(vivaMarks);
+  if (performance !== null && !(Number.isInteger(performance) && performance >= 0 && performance <= 70)) {
+    return res.status(400).json({ error: "Performance marks must be a whole number from 0 to 70" });
+  }
+  if (viva !== null && !(Number.isInteger(viva) && viva >= 0 && viva <= 30)) {
+    return res.status(400).json({ error: "Viva marks must be a whole number from 0 to 30" });
   }
 
   // 1. Save the evaluation record first
@@ -234,7 +245,9 @@ app.post("/api/evaluations", async (req, res) => {
       collaborating_institution: collaboratingInstitution || null,
       evaluator_name: evaluatorName,
       evaluator_title: fixEvaluatorSpelling(evaluatorTitle) || "Evaluator",
-      marks_total: marksTotal || null,
+      performance_marks: performance,
+      viva_marks: viva,
+      marks_total: (performance !== null || viva !== null) ? (performance || 0) + (viva || 0) : (marksTotal || null),
       marks_max: marksMax || 100,
       grade,
       evaluation_parameters: evaluationParameters || null,
