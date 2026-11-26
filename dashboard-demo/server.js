@@ -195,6 +195,13 @@ app.get("/api/evaluations", async (req, res) => {
 // Submit an evaluation AND mint its certificate in one action -- this is
 // the Phase 2 equivalent of "Approve": one click, evaluation is recorded
 // AND the graded certificate is minted automatically, no separate step.
+// Correct common misspellings of "Evaluator"/"Evaluation" (e.g. "Chief evaluater")
+// before they are saved and printed on a certificate.
+function fixEvaluatorSpelling(str) {
+  return String(str ?? "").replace(/([Ee])val(?:u|ua|au|uat)?(?:at|t)(e|o|a)r/g, "$1valuator")
+    .replace(/([Ee])val(?:u|ua|au)?(?:at|t)ion/g, "$1valuation");
+}
+
 app.post("/api/evaluations", async (req, res) => {
   const {
     participantId, participantName, email, eventName,
@@ -226,7 +233,7 @@ app.post("/api/evaluations", async (req, res) => {
       convener_title: convenerTitle || null,
       collaborating_institution: collaboratingInstitution || null,
       evaluator_name: evaluatorName,
-      evaluator_title: evaluatorTitle || "Evaluator",
+      evaluator_title: fixEvaluatorSpelling(evaluatorTitle) || "Evaluator",
       marks_total: marksTotal || null,
       marks_max: marksMax || 100,
       grade,
