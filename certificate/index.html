@@ -305,6 +305,169 @@
   /* Always export the desktop layout, even when downloading from a phone. */
   .exporting.certificate-container { width: 860px; box-shadow: none; }
 
+  /* ---------- Fine Arts certificate (portrait, host-university branded) ---------- */
+  .fa-cert {
+    --fa-maroon: #8b1d1d;
+    --fa-gold: #c4952f;
+    --fa-gold-soft: #ead7a6;
+    --fa-navy: #1b2a4d;
+    --fa-ink: #2b3450;
+    --fa-cream: #fdf6e4;
+    max-width: 640px;
+    width: min(100%, 640px);
+    padding: 30px 34px 22px;
+    background: linear-gradient(180deg, #fffdf8 0%, #fffaf0 100%);
+    border: 2px solid var(--fa-gold);
+    box-shadow: 0 12px 32px rgba(120, 90, 30, 0.14);
+    text-align: center;
+    color: var(--fa-ink);
+  }
+  .fa-cert::before { inset: 7px; border: 1px solid var(--fa-gold); opacity: 0.8; }
+  .fa-cert > * { position: relative; z-index: 1; }
+
+  .fa-header-box {
+    display: inline-flex; align-items: center; justify-content: center; gap: 12px;
+    border: 1.5px solid var(--fa-gold); padding: 8px 22px; margin: 4px auto 18px;
+    background: #fffdf7; max-width: 100%;
+  }
+  .fa-uni-logo { width: 46px; height: 36px; flex: none; color: var(--fa-maroon); }
+  .fa-uni-text { text-align: center; }
+  .fa-uni-name { color: var(--fa-maroon); font-size: 20px; font-weight: 700; line-height: 1.2; }
+  .fa-uni-city { color: var(--fa-navy); font-size: 14px; margin-top: 2px; }
+
+  .fa-title {
+    color: var(--fa-maroon); font-size: 38px; line-height: 1.12; font-weight: 700;
+    letter-spacing: 2.5px; text-transform: uppercase; margin: 0 auto 6px; max-width: 520px;
+  }
+  .fa-evaluation .fa-title { font-size: 31px; letter-spacing: 1.5px; max-width: none; }
+  .fa-kicker {
+    color: var(--fa-gold); font-family: Arial, sans-serif; font-weight: 700; font-size: 14px;
+    letter-spacing: 6px; text-transform: uppercase; margin: 0 0 6px;
+  }
+  .fa-event-italic { font-style: italic; color: var(--fa-navy); font-size: 18px; margin: 0; }
+  .fa-short-rule { width: 150px; height: 1.5px; background: var(--fa-gold); margin: 12px auto 16px; }
+
+  .fa-ornament {
+    display: flex; align-items: center; justify-content: center; gap: 12px;
+    color: var(--fa-gold); margin: 10px 0 14px;
+  }
+  .fa-ornament span { width: 90px; height: 1.5px; background: var(--fa-gold); }
+  .fa-icon { width: 34px; height: 34px; color: var(--fa-gold); flex: none; }
+
+  .fa-statement { font-style: italic; color: var(--fa-navy); font-size: 18px; margin: 0 0 8px; }
+  .fa-name {
+    color: var(--fa-navy); font-size: 34px; font-weight: 700; letter-spacing: 0.5px;
+    margin: 4px 0 8px; word-break: break-word;
+  }
+  .fa-name-rule { height: 1.5px; background: var(--fa-gold); margin: 0 auto 16px; width: 100%; }
+  .fa-event { color: var(--fa-maroon); font-size: 21px; font-weight: 700; margin: 0 0 8px; }
+  .fa-disciplines { color: var(--fa-navy); font-size: 14px; margin: 0 0 16px; }
+  .fa-sep { color: var(--fa-ink); opacity: 0.7; margin: 0 10px; }
+
+  .fa-meta-label {
+    display: block; font-family: Arial, sans-serif; font-size: 10.5px; font-weight: 700;
+    letter-spacing: 1.2px; text-transform: uppercase; color: var(--fa-ink); margin-bottom: 4px;
+  }
+  .fa-meta-value { display: block; color: var(--fa-navy); font-size: 16px; font-weight: 700; }
+  .fa-meta-value small { font-size: 12px; font-weight: 600; opacity: 0.75; }
+
+  .fa-date-venue {
+    display: flex; justify-content: center; align-items: stretch;
+    background: var(--fa-cream); border: 1px solid var(--fa-gold-soft); border-radius: 8px;
+    padding: 12px 10px; margin: 6px 0 22px;
+  }
+  .fa-date-venue > div { flex: 1; padding: 0 10px; }
+  .fa-date-venue > div + div { border-left: 1.5px solid var(--fa-gold); }
+
+  .fa-meta {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px 0; text-align: left;
+    background: var(--fa-cream); border: 1px solid var(--fa-gold-soft); border-radius: 8px;
+    padding: 14px 6px; margin: 4px 0 18px;
+  }
+  .fa-meta-item { padding: 0 12px; border-left: 1.5px solid var(--fa-gold-soft); min-width: 0; }
+  .fa-meta-item:nth-child(3n+1) { border-left: 0; }
+  .fa-meta-item .fa-meta-label { letter-spacing: 0.8px; }
+  .fa-meta-value.fa-id { font-size: 14px; white-space: nowrap; }
+
+  .fa-section-title {
+    display: flex; align-items: center; justify-content: center; gap: 12px;
+    font-family: Arial, sans-serif; letter-spacing: 3px; text-transform: uppercase;
+    color: var(--fa-navy); font-size: 14px;
+  }
+  .fa-section-title span { flex: 1; max-width: 80px; height: 1.5px; background: var(--fa-gold); }
+  .fa-section-sub {
+    font-family: Arial, sans-serif; letter-spacing: 1.5px; font-size: 11px; color: var(--fa-ink);
+    margin: 4px 0 10px;
+  }
+  .fa-feedback {
+    background: var(--fa-cream); border: 1px solid var(--fa-gold-soft); border-radius: 8px;
+    padding: 14px 18px; text-align: left; margin-bottom: 18px;
+  }
+  .fa-feedback-head { display: flex; align-items: center; gap: 14px; margin-bottom: 10px; }
+  .fa-feedback-head .fa-icon { width: 38px; height: 38px; padding-right: 14px; border-right: 1.5px solid var(--fa-gold); box-sizing: content-box; }
+  .fa-evaluator-name { color: var(--fa-navy); font-size: 19px; font-weight: 700; }
+  .fa-evaluator-title { color: var(--fa-ink); font-size: 14px; margin-top: 2px; }
+  .fa-audio { display: block; width: 100%; max-width: 100%; height: 36px; margin: 6px 0 10px; }
+  .fa-audio-only { text-align: center; }
+  .fa-quote {
+    margin: 0; background: #fff; border-left: 3px solid var(--fa-gold); padding: 10px 14px;
+    font-style: italic; color: var(--fa-navy); font-size: 15px; line-height: 1.5;
+  }
+
+  .fa-signatures { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; margin: 26px 0 4px; }
+  .fa-sign { flex: 1; text-align: center; }
+  .fa-sign-line { height: 1px; background: var(--fa-gold); margin: 0 12px 6px; }
+  .fa-sign-role { font-size: 13px; color: var(--fa-navy); }
+  .fa-sign-name { font-size: 13px; color: var(--fa-navy); font-weight: 600; }
+  .fa-sign-divider { width: 1.5px; align-self: stretch; background: var(--fa-gold-soft); min-height: 48px; }
+
+  .fa-footer {
+    display: flex; align-items: center; gap: 14px; text-align: left;
+    border-top: 1.5px solid var(--fa-gold); padding-top: 14px; margin-top: 8px;
+  }
+  .fa-footer-main { flex: 1; min-width: 0; }
+  .fa-provider { display: flex; align-items: center; gap: 10px; }
+  .fa-chain { width: 40px; height: 40px; color: var(--fa-gold); flex: none; padding-right: 10px; border-right: 2px solid var(--fa-gold); box-sizing: content-box; }
+  .fa-provider-text span { display: block; font-family: Arial, sans-serif; font-size: 12px; color: var(--fa-ink); }
+  .fa-provider-text strong { display: block; color: var(--fa-navy); font-size: 15px; }
+  .fa-footer-meta {
+    font-family: Arial, sans-serif; font-size: 9.5px; letter-spacing: 1.2px; text-transform: uppercase;
+    color: var(--fa-ink); margin-top: 8px; line-height: 1.7; word-break: break-all;
+  }
+  .fa-verify-link {
+    display: inline-block; margin-top: 4px; font-family: Arial, sans-serif; font-size: 12px;
+    font-weight: 700; color: var(--fa-maroon); text-decoration: none;
+  }
+  /* QR is only part of the downloaded JPG; on screen the PolygonScan link is shown. */
+  .fa-qr { display: none; flex-direction: column; align-items: center; gap: 4px; flex: none; }
+  .fa-qr .qr-box, .fa-qr .qr-box img, .fa-qr .qr-box canvas { width: 76px; height: 76px; display: block; }
+  .fa-qr span { font-family: Arial, sans-serif; font-size: 11px; font-weight: 700; color: var(--fa-navy); }
+  .exporting .fa-qr { display: flex; }
+  .exporting .fa-verify-link { display: none; }
+  .exporting.certificate-container.fa-cert { width: 640px; box-shadow: none; }
+
+  @media (max-width: 640px) {
+    .fa-cert { padding: 24px 18px 18px; }
+    .fa-header-box { padding: 6px 12px; gap: 8px; }
+    .fa-uni-name { font-size: 16px; }
+    .fa-uni-city { font-size: 12px; }
+    .fa-title { font-size: 26px; letter-spacing: 1.5px; }
+    .fa-evaluation .fa-title { font-size: 22px; letter-spacing: 1px; }
+    .fa-kicker { font-size: 11px; letter-spacing: 3.5px; }
+    .fa-event-italic, .fa-statement { font-size: 15px; }
+    .fa-name { font-size: 26px; }
+    .fa-event { font-size: 17px; }
+    .fa-disciplines { font-size: 12px; }
+    .fa-sep { margin: 0 5px; }
+    .fa-meta { grid-template-columns: repeat(2, 1fr); }
+    .fa-meta-item:nth-child(3n+1) { border-left: 1.5px solid var(--fa-gold-soft); }
+    .fa-meta-item:nth-child(2n+1) { border-left: 0; }
+    .fa-meta-value { font-size: 14px; }
+    .fa-evaluator-name { font-size: 16px; }
+    .fa-provider-text strong { font-size: 13px; }
+    .fa-chain { width: 30px; height: 30px; }
+  }
+
   .cert-actions { margin-top: 16px; text-align: center; font-family: Arial, sans-serif; }
   .download-btn {
     background: var(--gold); color: #fff; border: none; border-radius: 6px;
@@ -450,6 +613,196 @@
     return div.innerHTML;
   }
 
+  // --- Fine Arts certificates -------------------------------------------
+  // Portrait design branded with the host university; Kalachain appears only
+  // in the footer as the blockchain provider. The "Scan to Verify" QR code is
+  // added to the downloaded JPG only.
+  function isFineArts(row) {
+    return row.category === "fine_arts" && !!row.host_university;
+  }
+
+  const FA_PALETTE_ICON = `<svg class="fa-icon" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="M23 6C12.5 6 5 13.6 5 23.2 5 32.6 12.8 40 22.2 40c2.9 0 3.9-2 2.9-4.3-1-2.4.6-4.5 3.1-4.5h4.6c5.2 0 8.7-3.6 8.7-8.6C41.5 13 33.4 6 23 6z"/>
+      <circle cx="14.5" cy="20" r="2.4" fill="currentColor"/><circle cx="20.5" cy="13" r="2.4" fill="currentColor"/>
+      <circle cx="29.5" cy="13.5" r="2.4" fill="currentColor"/><circle cx="13.5" cy="29" r="2.4" fill="currentColor"/>
+      <path d="M46 20 33.5 32.5"/><path d="M33.5 32.5c-2 .4-3.6 2-3.8 4.6 2.6-.2 4.2-1.8 4.6-3.8z" fill="currentColor"/>
+    </svg>`;
+  const FA_CHAIN_ICON = `<svg class="fa-chain" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="4.5" stroke-linecap="round" aria-hidden="true">
+      <path d="M19.5 28.5l9-9"/>
+      <path d="M21 14.5l3.2-3.2a8.5 8.5 0 0 1 12 12L33 26.5"/>
+      <path d="M27 33.5l-3.2 3.2a8.5 8.5 0 0 1-12-12L15 21.5"/>
+    </svg>`;
+
+  function faDate(value) {
+    return value
+      ? new Date(value).toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric" })
+      : "";
+  }
+
+  // "Painting, Drawing | Sculpture" -> "Painting | Drawing | Sculpture"
+  function faDisciplines(row) {
+    const parts = String(row.art_disciplines || "").split(/[,|]/).map(s => s.trim()).filter(Boolean);
+    return parts.length
+      ? `<p class="fa-disciplines">${parts.map(escapeHtml).join(`<span class="fa-sep">|</span>`)}</p>`
+      : "";
+  }
+
+  // Readable certificate number derived from the on-chain token id, e.g. FA-PART-2026-0012.
+  function faCertificateId(row, kind) {
+    const prefix = { participation: "FA-PART", evaluation: "FA-EXH", appreciation: "FA-APP" }[kind];
+    const year = row.created_at ? new Date(row.created_at).getFullYear() : new Date().getFullYear();
+    return `${prefix}-${year}-${String(row.token_id ?? "").padStart(4, "0")}`;
+  }
+
+  function faShortHash(hash) {
+    const h = String(hash || "");
+    return h.length > 20 ? `${h.slice(0, 12)}…${h.slice(-6)}` : h;
+  }
+
+  const FA_LOTUS_ICON = `<svg class="fa-uni-logo" viewBox="0 0 64 48" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linejoin="round" aria-hidden="true">
+      <path d="M32 6c-6 7-8 15-8 21 0 7 3.5 12 8 15 4.5-3 8-8 8-15 0-6-2-14-8-21z"/>
+      <path d="M24 30c-4-6-10-9-16-9 0 9 6 17 16 19M40 30c4-6 10-9 16-9 0 9-6 17-16 19"/>
+      <path d="M22 41c-6 1-12-1-17-5M42 41c6 1 12-1 17-5"/>
+    </svg>`;
+
+  function faHeader(row) {
+    return `
+    <div class="fa-header-box">
+        ${FA_LOTUS_ICON}
+        <div class="fa-uni-text">
+            <div class="fa-uni-name">${escapeHtml(row.host_university)}</div>
+            ${row.venue ? `<div class="fa-uni-city">${escapeHtml(row.venue)}</div>` : ""}
+        </div>
+    </div>`;
+  }
+
+  function faOrnament() {
+    return `<div class="fa-ornament"><span></span>${FA_PALETTE_ICON}<span></span></div>`;
+  }
+
+  function faFooter(row, kind) {
+    const verifyUrl = `${location.origin}${location.pathname}?id=${encodeURIComponent(row.tx_hash || "")}`;
+    return `
+    <div class="fa-footer">
+        <div class="fa-footer-main">
+            <div class="fa-provider">
+                ${FA_CHAIN_ICON}
+                <div class="fa-provider-text">
+                    <span>Blockchain Verified Certificate Provided by</span>
+                    <strong>KalaChain Creative Technologies Private Limited</strong>
+                </div>
+            </div>
+            <div class="fa-footer-meta">
+                Powered by KalaChain<span class="fa-sep">|</span>Certificate ID: ${escapeHtml(faCertificateId(row, kind))}<br>
+                Transaction Hash: ${escapeHtml(faShortHash(row.tx_hash))}
+            </div>
+            ${row.verification_link ? `<a class="fa-verify-link" href="${escapeHtml(row.verification_link)}">Verify on PolygonScan &rarr;</a>` : ""}
+        </div>
+        <div class="fa-qr"><div class="qr-box" data-url="${escapeHtml(verifyUrl)}"></div><span>Scan to Verify</span></div>
+    </div>`;
+  }
+
+  function renderFineArtsCertificate(row, kind) {
+    const root = document.getElementById("certificate-root");
+    root.className = `certificate-container fa-cert fa-${kind}`;
+
+    if (kind === "evaluation") {
+      const hasBreakdown = row.performance_marks != null || row.viva_marks != null;
+      const total = row.marks_total ?? (hasBreakdown ? (row.performance_marks || 0) + (row.viva_marks || 0) : null);
+      const grade = `${escapeHtml(row.grade || "")}${total != null ? ` (${escapeHtml(String(total))}/${escapeHtml(String(row.marks_max || 100))})` : ""}`;
+      const cell = (label, value, cls = "") => `<div class="fa-meta-item"><span class="fa-meta-label">${label}</span><span class="fa-meta-value ${cls}">${value}</span></div>`;
+      const audioUrl = /^https?:\/\//i.test(row.audio_feedback_url || "") ? row.audio_feedback_url : "";
+
+      root.innerHTML = `
+      ${faHeader(row)}
+      <h1 class="fa-title">Certificate of Merit</h1>
+      <p class="fa-kicker">Evaluation Certificate</p>
+      <p class="fa-event-italic">${escapeHtml(row.event_name || "")}</p>
+      <div class="fa-short-rule"></div>
+
+      <p class="fa-statement">Awarded to</p>
+      <div class="fa-name">${escapeHtml(row.participant_name || "")}</div>
+      <div class="fa-name-rule"></div>
+      <p class="fa-statement">for outstanding artistic presentation and merit in the</p>
+      <p class="fa-event">${escapeHtml(row.event_name || "")}</p>
+      ${faDisciplines(row)}
+
+      <div class="fa-meta">
+          ${row.artwork_category ? cell("Artwork Category", escapeHtml(row.artwork_category)) : ""}
+          ${cell("Evaluation Grade", grade)}
+          ${cell("Official Issue Date", escapeHtml(faDate(row.created_at)))}
+          ${row.performance_marks != null ? cell("Performance", `${escapeHtml(String(row.performance_marks))}<small>/70</small>`) : ""}
+          ${row.viva_marks != null ? cell("Viva", `${escapeHtml(String(row.viva_marks))}<small>/30</small>`) : ""}
+          ${cell("Verification Record ID", escapeHtml(faCertificateId(row, kind)), "fa-id")}
+      </div>
+
+      <div class="fa-section-title"><span></span><b>Evaluator&rsquo;s Feedback</b><span></span></div>
+      <p class="fa-section-sub">(On-Chain Record)</p>
+      <div class="fa-feedback">
+          <div class="fa-feedback-head">
+              ${FA_PALETTE_ICON}
+              <div>
+                  <div class="fa-evaluator-name">${escapeHtml(row.evaluator_name || "")}</div>
+                  <div class="fa-evaluator-title">${escapeHtml(fixEvaluatorSpelling(row.evaluator_title || "Evaluator"))}</div>
+              </div>
+          </div>
+          ${audioUrl ? `<audio class="audio-player fa-audio" controls preload="none" src="${escapeHtml(audioUrl)}"></audio>${audioQr(audioUrl)}` : ""}
+          ${row.comments ? `<blockquote class="fa-quote">&ldquo;${escapeHtml(row.comments)}&rdquo;</blockquote>` : ""}
+      </div>
+
+      ${faFooter(row, kind)}`;
+      return;
+    }
+
+    const isAppreciation = kind === "appreciation";
+    const name = isAppreciation ? [row.salutation, row.name].filter(Boolean).join(" ") : row.name;
+    const eventName = isAppreciation ? (row.programme_title || row.programme_name) : row.workshop_name;
+    const dates = isAppreciation
+      ? formatEventDates(row.programme_date, row.programme_end_date)
+      : formatEventDates(row.workshop_date, row.workshop_end_date);
+    const dateText = dates || faDate(row.created_at);
+    const audioUrl = /^https?:\/\//i.test(row.audio_feedback_url || "") ? row.audio_feedback_url : "";
+    const coordinatorTitle = isAppreciation ? "Programme Coordinator" : (row.convener_title || "Exhibition Coordinator");
+
+    root.innerHTML = `
+    ${faHeader(row)}
+    <h1 class="fa-title">Certificate of ${isAppreciation ? "Appreciation" : "Participation"}</h1>
+    ${faOrnament()}
+
+    <p class="fa-statement">This certificate is proudly presented to</p>
+    <div class="fa-name">${escapeHtml(name || "")}</div>
+    <div class="fa-name-rule wide"></div>
+    <p class="fa-statement">${isAppreciation ? `for serving as the ${escapeHtml(row.role || "Resource Person")} for the` : "for participating in the"}</p>
+    <p class="fa-event">${escapeHtml(eventName || "")}</p>
+    ${faDisciplines(row)}
+
+    <div class="fa-date-venue">
+        <div><span class="fa-meta-label">Date</span><span class="fa-meta-value">${escapeHtml(dateText)}</span></div>
+        ${row.venue ? `<div><span class="fa-meta-label">Venue</span><span class="fa-meta-value">${escapeHtml(row.venue)}</span></div>` : ""}
+    </div>
+
+    ${audioUrl ? `<div class="fa-feedback fa-audio-only">
+        <audio class="audio-player fa-audio" controls preload="none" src="${escapeHtml(audioUrl)}"></audio>${audioQr(audioUrl)}
+    </div>` : ""}
+
+    <div class="fa-signatures">
+        <div class="fa-sign">
+            <div class="fa-sign-line"></div>
+            <div class="fa-sign-role">(Authorised Signatory)</div>
+            <div class="fa-sign-name">${escapeHtml(row.host_university)}</div>
+        </div>
+        <div class="fa-sign-divider"></div>
+        <div class="fa-sign">
+            <div class="fa-sign-line"></div>
+            ${!isAppreciation && row.convener_name ? `<div class="fa-sign-name">${escapeHtml(row.convener_name)}</div>` : ""}
+            <div class="fa-sign-role">(${escapeHtml(coordinatorTitle)})</div>
+        </div>
+    </div>
+
+    ${faOrnament()}
+    ${faFooter(row, kind)}`;
+  }
+
   // Placeholder for the audio QR code; filled in by renderAudioQrCodes().
   function audioQr(url) {
     return `<div class="audio-qr"><div class="qr-box" data-url="${escapeHtml(url)}"></div><span>Scan to listen to the audio feedback</span></div>`;
@@ -482,6 +835,7 @@
       const canvas = await html2canvas(root, {
         scale: 2,
         backgroundColor: "#ffffff",
+        useCORS: true, // lets a Fine Arts university logo from another site appear in the JPG when allowed
         windowWidth: 1100,
         onclone: doc => doc.getElementById("certificate-root").classList.add("exporting"),
       });
@@ -609,7 +963,7 @@
     const eventName = isEvaluation ? row.event_name : row.workshop_name;
 
     document.getElementById("certificate-root").innerHTML = `
-   
+
 
     <div class="logo-badge">
       <img src="kalachain-logo.jpeg" alt="Kalachain logo">
@@ -780,12 +1134,19 @@
         fetchFromTable("resource_persons", txHash).catch(() => []),
       ]);
 
-      if (resourcePersonRows.length) {
-        renderAppreciationCertificate(resourcePersonRows[0]);
-      } else if (evaluationRows.length) {
-        renderCertificate(evaluationRows[0], true);
-      } else if (participantRows.length) {
-        renderCertificate(participantRows[0], false);
+      const [row, kind] = resourcePersonRows.length ? [resourcePersonRows[0], "appreciation"]
+        : evaluationRows.length ? [evaluationRows[0], "evaluation"]
+        : participantRows.length ? [participantRows[0], "participation"]
+        : [null, null];
+
+      if (row && isFineArts(row)) {
+        renderFineArtsCertificate(row, kind);
+      } else if (kind === "appreciation") {
+        renderAppreciationCertificate(row);
+      } else if (kind === "evaluation") {
+        renderCertificate(row, true);
+      } else if (kind === "participation") {
+        renderCertificate(row, false);
       } else {
         showError(`No certificate exists for ID "${escapeHtml(txHash)}".`);
         return;

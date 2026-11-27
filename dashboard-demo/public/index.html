@@ -142,6 +142,39 @@
   .tab-section { display: none; }
   .tab-section.active { display: block; }
 
+  /* Section switch: "Main" certificates vs "Fine Arts" (host-university branded). */
+  .section-bar {
+    background: var(--navy-950);
+    padding: 10px 32px;
+    display: flex; align-items: center; gap: 12px; flex-wrap: wrap;
+    border-top: 1px solid rgba(255,255,255,0.08);
+  }
+  .section-bar .section-bar-label {
+    font-size: 11.5px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase;
+    color: var(--navy-300);
+  }
+  .section-switch {
+    display: inline-flex; background: rgba(255,255,255,0.06);
+    border: 1px solid rgba(255,255,255,0.14); border-radius: 999px; padding: 3px;
+  }
+  .section-btn {
+    background: transparent; border: none; box-shadow: none; color: var(--navy-300);
+    padding: 7px 18px; font-size: 13px; font-weight: 600; font-family: var(--font-body);
+    border-radius: 999px; cursor: pointer; transition: background 0.15s ease, color 0.15s ease;
+  }
+  .section-btn:hover { color: #f2f5fa; box-shadow: none; }
+  .section-btn:active { transform: none; }
+  .section-btn.active { background: var(--gold-500); color: var(--navy-950); }
+
+  /* Fields that only exist in the Fine Arts section. */
+  .fa-only { display: none; }
+  body.fine-arts .fa-only { display: block; }
+  /* Fields that don't appear on Fine Arts certificates. */
+  body.fine-arts .main-only { display: none; }
+  body.fine-arts .phase-heading h2::before {
+    content: "Fine Arts · "; color: var(--gold-700);
+  }
+
   .page {
     max-width: 980px;
     margin: 0 auto;
@@ -324,6 +357,14 @@
     </div>
   </div>
 
+  <div class="section-bar">
+    <span class="section-bar-label">Section</span>
+    <div class="section-switch" role="tablist" aria-label="Certificate section">
+      <button type="button" class="section-btn active" data-category="main">Main</button>
+      <button type="button" class="section-btn" data-category="fine_arts">Fine Arts</button>
+    </div>
+  </div>
+
   <div class="navbar">
     <button class="tab-btn active" data-tab="tab-register-p1">Add Participant — Phase 1</button>
     <button class="tab-btn" data-tab="tab-list-p1">Participants — Phase 1</button>
@@ -347,6 +388,18 @@
       <div class="card">
         <h3><span class="dot"></span>Register New Participant</h3>
         <form id="register-form">
+          <div class="full fa-only">
+            <label>Host University / Institution</label>
+            <input type="text" id="hostUniversity" class="fa-required" placeholder="Shown at the top of the certificate">
+          </div>
+          <div class="fa-only">
+            <label>Venue / City</label>
+            <input type="text" id="venue" placeholder="e.g. Hyderabad">
+          </div>
+          <div class="fa-only">
+            <label>Art Disciplines (optional)</label>
+            <input type="text" id="artDisciplines" placeholder="e.g. Painting, Drawing, Sculpture">
+          </div>
           <div>
             <label>Full Name</label>
             <input type="text" id="name" required>
@@ -366,14 +419,14 @@
             </select>
             <input type="text" id="workshopNameOther" class="other-input" placeholder="Enter event title" hidden>
           </div>
-          <div class="full">
+          <div class="full main-only">
             <label>Resource Person</label>
             <div class="inline-pair">
               <select id="workshopByLabel">
                 <option>Resource Person</option>
                 <option>Chief Resource Person</option>
               </select>
-              <input type="text" id="workshopBy" required>
+              <input type="text" id="workshopBy" class="main-required" required>
             </div>
           </div>
           <div>
@@ -384,7 +437,7 @@
             <label>Workshop End Date (optional)</label>
             <input type="date" id="workshopEndDate">
           </div>
-          <div class="full">
+          <div class="full main-only">
             <label>Theme / Title</label>
             <div class="inline-pair">
               <select id="themeLabel">
@@ -394,7 +447,7 @@
               <input type="text" id="theme">
             </div>
           </div>
-          <div class="full">
+          <div class="full main-only">
             <label>Collaborating University / Institution (optional)</label>
             <input type="text" id="collaboratingInstitution" placeholder="Shown as &quot;in collaboration with …&quot; on the certificate">
           </div>
@@ -454,6 +507,22 @@
       <div class="card">
         <h3><span class="dot"></span>Issue Evaluation Certificate</h3>
         <form id="evaluation-form">
+          <div class="full fa-only">
+            <label>Host University / Institution</label>
+            <input type="text" id="eval-hostUniversity" class="fa-required" placeholder="Shown at the top of the certificate">
+          </div>
+          <div class="fa-only">
+            <label>Venue / City</label>
+            <input type="text" id="eval-venue" placeholder="e.g. Hyderabad">
+          </div>
+          <div class="fa-only">
+            <label>Art Disciplines (optional)</label>
+            <input type="text" id="eval-artDisciplines" placeholder="e.g. Painting, Drawing, Sculpture">
+          </div>
+          <div class="full fa-only">
+            <label>Artwork Category (optional)</label>
+            <input type="text" id="eval-artworkCategory" placeholder="e.g. Painting">
+          </div>
           <div>
             <label>Participant Name</label>
             <input type="text" id="eval-participantName" required>
@@ -473,17 +542,17 @@
             </select>
             <input type="text" id="eval-eventNameOther" class="other-input" placeholder="Enter event title" hidden>
           </div>
-          <div class="full">
+          <div class="full main-only">
             <label>Resource Person</label>
             <div class="inline-pair">
               <select id="eval-workshopByLabel">
                 <option>Resource Person</option>
                 <option>Chief Resource Person</option>
               </select>
-              <input type="text" id="eval-workshopBy" required>
+              <input type="text" id="eval-workshopBy" class="main-required" required>
             </div>
           </div>
-          <div class="full">
+          <div class="full main-only">
             <label>Theme / Title</label>
             <div class="inline-pair">
               <select id="eval-themeLabel">
@@ -493,7 +562,7 @@
               <input type="text" id="eval-theme">
             </div>
           </div>
-          <div class="full">
+          <div class="full main-only">
             <label>Collaborating University / Institution (optional)</label>
             <input type="text" id="eval-collaboratingInstitution" placeholder="Shown as &quot;in collaboration with …&quot; on the certificate">
           </div>
@@ -588,6 +657,18 @@
       <div class="card">
         <h3><span class="dot"></span>Issue Appreciation Certificate</h3>
         <form id="resource-person-form">
+          <div class="full fa-only">
+            <label>Host University / Institution</label>
+            <input type="text" id="rp-hostUniversity" class="fa-required" placeholder="Shown at the top of the certificate">
+          </div>
+          <div class="fa-only">
+            <label>Venue / City</label>
+            <input type="text" id="rp-venue" placeholder="e.g. Hyderabad">
+          </div>
+          <div class="fa-only">
+            <label>Art Disciplines (optional)</label>
+            <input type="text" id="rp-artDisciplines" placeholder="e.g. Painting, Drawing, Sculpture">
+          </div>
           <div class="full">
             <label>Full Name</label>
             <div class="inline-pair">
@@ -688,6 +769,59 @@
     });
   });
 
+  // --- Section switch: "main" (Kalachain-branded) vs "fine_arts" (host-university branded).
+  // Both sections share the same tabs and forms; the section decides which records the
+  // lists show and what gets saved with each new certificate.
+  let currentCategory = "main";
+  const sectionRerenderers = [];
+
+  function inCurrentSection(row) {
+    return (row.category || "main") === currentCategory;
+  }
+
+  // Extra payload fields for the current section. prefix is "" / "eval-" / "rp-".
+  function sectionPayload(prefix) {
+    if (currentCategory !== "fine_arts") return {};
+    const value = id => (document.getElementById(`${prefix}${id}`)?.value || "").trim();
+    return {
+      category: "fine_arts",
+      hostUniversity: value("hostUniversity"),
+      venue: value("venue"),
+      artDisciplines: value("artDisciplines"),
+      artworkCategory: value("artworkCategory"),
+      // Resource Person / Theme / Collaborating fields are hidden in Fine Arts.
+      workshopBy: "",
+      theme: "",
+      collaboratingInstitution: "",
+    };
+  }
+
+  function setSection(category) {
+    currentCategory = category === "fine_arts" ? "fine_arts" : "main";
+    document.body.classList.toggle("fine-arts", currentCategory === "fine_arts");
+    document.querySelectorAll(".section-btn").forEach(b =>
+      b.classList.toggle("active", b.dataset.category === currentCategory));
+    document.querySelectorAll(".fa-required").forEach(input => {
+      input.required = currentCategory === "fine_arts";
+    });
+    document.querySelectorAll(".main-required").forEach(input => {
+      input.required = currentCategory === "main";
+    });
+    try { localStorage.setItem("adminSection", currentCategory); } catch {}
+    sectionRerenderers.forEach(fn => fn());
+  }
+
+  // Keep the host university filled in after a successful submit, since an admin
+  // usually issues several Fine Arts certificates for the same university.
+  document.querySelectorAll("form").forEach(form => form.addEventListener("reset", () => {
+    const saved = [...form.querySelectorAll(".fa-only input")].map(input => [input, input.value]);
+    setTimeout(() => saved.forEach(([input, value]) => { input.value = value; }));
+  }));
+
+  document.querySelectorAll(".section-btn").forEach(btn =>
+    btn.addEventListener("click", () => setSection(btn.dataset.category)));
+  try { setSection(localStorage.getItem("adminSection") || "main"); } catch { setSection("main"); }
+
   // Event-title dropdowns: "Other (type below)" reveals a free-text input.
   function syncOtherInput(select) {
     const other = document.getElementById(select.dataset.other);
@@ -742,11 +876,13 @@ async function requireAuth() {
 
     const API = "/api/participants";
 
+  let allParticipants = null;
   async function loadParticipants() {
     const res = await fetch(API);
-    const data = await res.json();
-    renderTable(data);
+    allParticipants = await res.json();
+    renderTable(allParticipants.filter(inCurrentSection));
   }
+  sectionRerenderers.push(() => allParticipants && renderTable(allParticipants.filter(inCurrentSection)));
 
   function renderTable(participants) {
     const body = document.getElementById("participants-body");
@@ -837,6 +973,7 @@ async function requireAuth() {
       collaboratingInstitution: document.getElementById("collaboratingInstitution").value,
       convenerName: document.getElementById("convenerName").value,
       convenerTitle: document.getElementById("convenerTitle").value,
+      ...sectionPayload(""),
     };
     if (workshopEndDate) payload.workshopEndDate = workshopEndDate;
 
@@ -861,11 +998,13 @@ async function requireAuth() {
 
   const EVAL_API = "/api/evaluations";
 
+  let allEvaluations = null;
   async function loadEvaluations() {
     const res = await fetch(EVAL_API);
-    const data = await res.json();
-    renderEvaluationsTable(data);
+    allEvaluations = await res.json();
+    renderEvaluationsTable(allEvaluations.filter(inCurrentSection));
   }
+  sectionRerenderers.push(() => allEvaluations && renderEvaluationsTable(allEvaluations.filter(inCurrentSection)));
 
   function renderEvaluationsTable(evaluations) {
     const body = document.getElementById("evaluations-body");
@@ -936,6 +1075,7 @@ async function requireAuth() {
       grade: document.getElementById("eval-grade").value,
       comments: document.getElementById("eval-comments").value,
       audioFeedbackUrl: document.getElementById("eval-audioUrl").value,
+      ...sectionPayload("eval-"),
     };
 
     const submitBtn = e.target.querySelector("button");
@@ -966,11 +1106,13 @@ async function requireAuth() {
 
   const RP_API = "/api/resource-persons";
 
+  let allResourcePersons = null;
   async function loadResourcePersons() {
     const res = await fetch(RP_API);
-    const data = await res.json();
-    renderResourcePersonsTable(data);
+    allResourcePersons = await res.json();
+    renderResourcePersonsTable(allResourcePersons.filter(inCurrentSection));
   }
+  sectionRerenderers.push(() => allResourcePersons && renderResourcePersonsTable(allResourcePersons.filter(inCurrentSection)));
 
   function renderResourcePersonsTable(rows) {
     const body = document.getElementById("resource-persons-body");
@@ -1026,6 +1168,7 @@ async function requireAuth() {
       programmeDate,
       programmeEndDate,
       audioFeedbackUrl: document.getElementById("rp-audioUrl").value,
+      ...sectionPayload("rp-"),
     };
 
     const submitBtn = e.target.querySelector("button");

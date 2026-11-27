@@ -83,6 +83,29 @@ function buildVerificationLink(txHash) {
     : `https://amoy.polygonscan.com/tx/${txHash}`;
 }
 
+// --- Sections ---
+// "main" certificates are Kalachain-branded. "fine_arts" certificates show the
+// host university at the top and Kalachain only as "Powered by" at the bottom.
+// Main records omit these columns entirely so the table defaults apply.
+function sectionFields(body) {
+  if (body.category !== "fine_arts") return { fields: {} };
+  const text = (v) => String(v || "").trim() || null;
+  const hostUniversity = text(body.hostUniversity);
+  if (!hostUniversity) return { error: "Host University is required for Fine Arts certificates" };
+  return {
+    fields: {
+      category: "fine_arts",
+      host_university: hostUniversity,
+      venue: text(body.venue),
+      art_disciplines: text(body.artDisciplines),
+      ...(body.artworkCategory !== undefined ? { artwork_category: text(body.artworkCategory) } : {}),
+    },
+  };
+}
+
+// Fine Arts certificates have no Resource Person line, so it is only required for Main.
+const needsResourcePerson = (body) => body.category !== "fine_arts";
+
 // --- API routes ---
 
 // List all participants
@@ -101,9 +124,11 @@ app.post("/api/participants", async (req, res) => {
     name, email, workshopName, workshopBy, workshopByLabel, workshopDate, workshopEndDate,
     theme, themeLabel, convenerName, convenerTitle, collaboratingInstitution,
   } = req.body;
-  if (!name || !email || !workshopName || !workshopBy) {
+  if (!name || !email || !workshopName || (!workshopBy && needsResourcePerson(req.body))) {
     return res.status(400).json({ error: "name, email, workshopName, and workshopBy are required" });
   }
+  const section = sectionFields(req.body);
+  if (section.error) return res.status(400).json({ error: section.error });
   const { data, error } = await supabase
     .from("participants")
     .insert([{
@@ -120,6 +145,7 @@ app.post("/api/participants", async (req, res) => {
       convener_name: convenerName || null,
       convener_title: convenerTitle || null,
       collaborating_institution: collaboratingInstitution || null,
+      ...section.fields,
     }])
     .select();
   if (error) return res.status(500).json({ error: error.message });
@@ -210,7 +236,7 @@ app.post("/api/evaluations", async (req, res) => {
     evaluationParameters, comments, audioFeedbackUrl,
   } = req.body;
 
-  if (!participantName || !email || !eventName || !workshopBy || !evaluatorName || !grade) {
+  if (!participantName || !email || !eventName || (!workshopBy && needsResourcePerson(req.body)) || !evaluatorName || !grade) {
     return res.status(400).json({
       error: "participantName, email, eventName, workshopBy, evaluatorName, and grade are required",
     });
@@ -226,6 +252,8 @@ app.post("/api/evaluations", async (req, res) => {
   if (viva !== null && !(Number.isInteger(viva) && viva >= 0 && viva <= 30)) {
     return res.status(400).json({ error: "Viva marks must be a whole number from 0 to 30" });
   }
+  const section = sectionFields(req.body);
+  if (section.error) return res.status(400).json({ error: section.error });
 
   // 1. Save the evaluation record first
   const { data: inserted, error: insertErr } = await supabase
@@ -253,6 +281,7 @@ app.post("/api/evaluations", async (req, res) => {
       evaluation_parameters: evaluationParameters || null,
       comments: comments || "",
       audio_feedback_url: audioFeedbackUrl || "",
+      ...section.fields,
     }])
     .select();
   if (insertErr) return res.status(500).json({ error: insertErr.message });
@@ -326,6 +355,8 @@ app.post("/api/resource-persons", async (req, res) => {
   if (programmeEndDate && programmeDate && programmeEndDate < programmeDate) {
     return res.status(400).json({ error: "Programme end date cannot be before the start date" });
   }
+  const section = sectionFields(req.body);
+  if (section.error) return res.status(400).json({ error: section.error });
 
   // 1. Save the record first
   const { data: inserted, error: insertErr } = await supabase
@@ -341,6 +372,7 @@ app.post("/api/resource-persons", async (req, res) => {
       programme_end_date: programmeEndDate || null,
       audio_feedback_url: audioFeedbackUrl || "",
       wallet_address: getPlatformWalletAddress(),
+      ...section.fields,
     }])
     .select();
   if (insertErr) return res.status(500).json({ error: insertErr.message });
