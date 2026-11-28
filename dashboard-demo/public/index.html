@@ -323,6 +323,8 @@
   }
   .error-msg { color: var(--red-700); background: var(--red-100); border-radius: 7px; font-size: 13px; margin-top: 12px; padding: 0; }
   .error-msg:not(:empty) { padding: 9px 12px; }
+  .success-msg { color: var(--green-700); background: var(--green-100); border-radius: 7px; font-size: 13px; font-weight: 500; margin-top: 12px; padding: 0; }
+  .success-msg:not(:empty) { padding: 9px 12px; }
 
   @media (max-width: 640px) {
     .topbar { flex-direction: column; align-items: flex-start; gap: 14px; padding: 20px; }
@@ -464,6 +466,7 @@
           </div>
         </form>
         <div class="error-msg" id="register-error"></div>
+        <div class="success-msg" id="register-success" role="status" aria-live="polite"></div>
       </div>
     </div>
 
@@ -616,6 +619,7 @@
           </div>
         </form>
         <div class="error-msg" id="evaluation-error"></div>
+        <div class="success-msg" id="evaluation-success" role="status" aria-live="polite"></div>
       </div>
     </div>
 
@@ -727,6 +731,7 @@
           </div>
         </form>
         <div class="error-msg" id="resource-person-error"></div>
+        <div class="success-msg" id="resource-person-success" role="status" aria-live="polite"></div>
       </div>
     </div>
 
@@ -898,7 +903,7 @@ async function requireAuth() {
 
       let certCell;
       if (p.certificate_status === "Issued") {
-        const certUrl = `https://kalachain-technologies.github.io/certification-platform/certificate/?id=${p.tx_hash}`;
+        const certUrl = `https://certificate.kalachain.in/certificate/?id=${p.tx_hash}`;
         certCell = `
           <div class="cert-cell-stack">
             <span class="seal-badge issued"><span class="hex"></span>Issued</span>
@@ -952,10 +957,20 @@ async function requireAuth() {
   }
   window.approveParticipant = approveParticipant;
 
+  // Green confirmation under a form; clears itself after a few seconds.
+  const successTimers = {};
+  function showSuccess(id, message) {
+    const el = document.getElementById(id);
+    el.textContent = message;
+    clearTimeout(successTimers[id]);
+    if (message) successTimers[id] = setTimeout(() => { el.textContent = ""; }, 8000);
+  }
+
   document.getElementById("register-form").addEventListener("submit", async (e) => {
     e.preventDefault();
     const errorEl = document.getElementById("register-error");
     errorEl.textContent = "";
+    showSuccess("register-success", "");
 
     const workshopDate = document.getElementById("workshopDate").value;
     const workshopEndDate = document.getElementById("workshopEndDate").value;
@@ -988,6 +1003,7 @@ async function requireAuth() {
       });
       const result = await res.json();
       if (!res.ok) throw new Error(result.error || "Registration failed");
+      showSuccess("register-success", `✓ ${payload.name} registered successfully. Approve them in the list to issue their certificate.`);
       e.target.reset();
       syncOtherInput(document.getElementById("workshopName"));
       await loadParticipants();
@@ -1018,7 +1034,7 @@ async function requireAuth() {
     body.innerHTML = evaluations.map(e => {
       let certCell;
       if (e.certificate_status === "Issued") {
-        const certUrl = `https://kalachain-technologies.github.io/certification-platform/certificate/?id=${e.tx_hash}`;
+        const certUrl = `https://certificate.kalachain.in/certificate/?id=${e.tx_hash}`;
         certCell = `
           <div class="cert-cell-stack">
             <span class="seal-badge issued"><span class="hex"></span>Issued</span>
@@ -1059,6 +1075,7 @@ async function requireAuth() {
     e.preventDefault();
     const errorEl = document.getElementById("evaluation-error");
     errorEl.textContent = "";
+    showSuccess("evaluation-success", "");
 
     const payload = {
       participantName: document.getElementById("eval-participantName").value,
@@ -1093,6 +1110,7 @@ async function requireAuth() {
       });
       const result = await res.json();
       if (!res.ok) throw new Error(result.error || "Failed to issue evaluation certificate");
+      showSuccess("evaluation-success", `✓ Evaluation certificate issued for ${payload.participantName}.`);
       e.target.reset();
       syncOtherInput(document.getElementById("eval-eventName"));
       await loadEvaluations();
@@ -1126,7 +1144,7 @@ async function requireAuth() {
     body.innerHTML = rows.map(r => {
       let certCell;
       if (r.certificate_status === "Issued") {
-        const certUrl = `https://kalachain-technologies.github.io/certification-platform/certificate/?id=${r.tx_hash}`;
+        const certUrl = `https://certificate.kalachain.in/certificate/?id=${r.tx_hash}`;
         certCell = `
           <div class="cert-cell-stack">
             <span class="seal-badge issued"><span class="hex"></span>Issued</span>
@@ -1153,6 +1171,7 @@ async function requireAuth() {
     e.preventDefault();
     const errorEl = document.getElementById("resource-person-error");
     errorEl.textContent = "";
+    showSuccess("resource-person-success", "");
 
     const programmeDate = document.getElementById("rp-programmeDate").value;
     const programmeEndDate = document.getElementById("rp-programmeEndDate").value;
@@ -1186,6 +1205,7 @@ async function requireAuth() {
       });
       const result = await res.json();
       if (!res.ok) throw new Error(result.error || "Failed to issue appreciation certificate");
+      showSuccess("resource-person-success", `✓ Appreciation certificate issued for ${payload.name}.`);
       e.target.reset();
       syncOtherInput(document.getElementById("rp-programmeName"));
       await loadResourcePersons();

@@ -267,6 +267,13 @@
   }
   .verify-link { color: var(--gold); text-decoration: none; font-weight: 700; }
 
+  /* "Scan to view & verify" QR: opens this certificate on the official domain. */
+  .cert-qr { display: flex; flex-direction: column; align-items: center; gap: 6px; margin: 2px auto 14px; }
+  .cert-qr .qr-box { background: #fff; padding: 5px; border: 1px solid var(--card-border); border-radius: 6px; }
+  .cert-qr .qr-box img, .cert-qr .qr-box canvas { width: 96px; height: 96px; display: block; }
+  .cert-qr strong { font-size: 11.5px; letter-spacing: 0.5px; color: var(--ink); }
+  .cert-qr span { font-size: 10.5px; color: var(--ink-soft); }
+
   /* Certificate of Appreciation (resource persons) */
   .appreciation .recipient-section { margin-bottom: 22px; }
   .appreciation .statement { margin: 6px 0; }
@@ -681,7 +688,7 @@
   }
 
   function faFooter(row, kind) {
-    const verifyUrl = `${location.origin}${location.pathname}?id=${encodeURIComponent(row.tx_hash || "")}`;
+    const verifyUrl = certificateUrl(row);
     return `
     <div class="fa-footer">
         <div class="fa-footer-main">
@@ -801,6 +808,24 @@
 
     ${faOrnament()}
     ${faFooter(row, kind)}`;
+  }
+
+  // Every certificate QR points at the official domain (never localhost or a
+  // preview URL), keyed by the on-chain transaction hash.
+  const CERTIFICATE_PAGE_URL = "https://certificate.kalachain.in/certificate/";
+  function certificateUrl(row) {
+    return `${CERTIFICATE_PAGE_URL}?id=${encodeURIComponent(row.tx_hash || "")}`;
+  }
+
+  // QR shown on screen and in the downloaded JPG; scanning opens this certificate.
+  function certQr(row) {
+    if (!row.tx_hash) return "";
+    return `
+        <div class="cert-qr">
+            <div class="qr-box" data-url="${escapeHtml(certificateUrl(row))}"></div>
+            <strong>Scan to view &amp; verify this certificate</strong>
+            <span>certificate.kalachain.in</span>
+        </div>`;
   }
 
   // Placeholder for the audio QR code; filled in by renderAudioQrCodes().
@@ -1013,6 +1038,7 @@
     </div>
 
     <div class="blockchain-footer">
+        ${certQr(row)}
         <div class="hosted-by">Hosted by: <strong>Kalachain Creative Technologies</strong></div>        <div class="footer-row"><strong>Status:</strong> Permanently Witnessed</div>
         <div class="tx-label">On-Chain Transaction Hash:</div>
         <span class="tx-hash">${escapeHtml(row.tx_hash || "")}</span>
@@ -1098,6 +1124,7 @@
     </div>
 
     <div class="blockchain-footer">
+        ${certQr(row)}
         <div class="footer-row"><strong>Status:</strong> Permanently Witnessed</div>
         <div class="tx-label">On-Chain Transaction Hash:</div>
         <span class="tx-hash">${escapeHtml(row.tx_hash || "")}</span>
