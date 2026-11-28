@@ -308,6 +308,9 @@ app.post("/api/evaluations", async (req, res) => {
       error: "participantName, email, eventName, workshopBy, evaluatorName, and grade are required",
     });
   }
+  if (!["A", "B", "C", "D"].includes(grade)) {
+    return res.status(400).json({ error: "Grade must be A, B, C, or D" });
+  }
 
   // Performance is marked out of 70 and Viva out of 30 (total out of 100).
   const toMark = (v) => (v === undefined || v === null || v === "" ? null : Number(v));

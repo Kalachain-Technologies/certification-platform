@@ -616,9 +616,10 @@
             <label>Grade</label>
             <select id="eval-grade" required>
               <option value="" disabled selected>Select grade</option>
-              <option>A+</option>
               <option>A</option>
               <option>B</option>
+              <option>C</option>
+              <option>D</option>
             </select>
           </div>
           <div class="full">
@@ -1207,6 +1208,21 @@ async function requireAuth() {
   ["eval-performanceMarks", "eval-vivaMarks"].forEach((id) =>
     document.getElementById(id).addEventListener("input", updateMarksTotal));
   document.getElementById("evaluation-form").addEventListener("reset", () => setTimeout(updateMarksTotal));
+
+  // Standard voice feedback for each grade. Choosing a grade fills the Audio
+  // Feedback URL, unless the admin has typed a different link of their own.
+  const GRADE_AUDIO = {
+    A: "https://coral-historical-limpet-519.mypinata.cloud/ipfs/bafkreidmk534aqzvz4zn5j4j3a477axdmy6zvmdd6ygio2mm2x5nqg3c6y",
+    B: "https://coral-historical-limpet-519.mypinata.cloud/ipfs/bafkreibfwrbsnomffk4efskx77yr3ppipineifogkhgenik52b5wuc5guq",
+    C: "https://coral-historical-limpet-519.mypinata.cloud/ipfs/bafkreif5rog4v22vidm6eel7qv4nriebw5xwuppcvzk7543rma32yer4km",
+    D: "https://coral-historical-limpet-519.mypinata.cloud/ipfs/bafkreiaorsbsuruveyoueedqpbmrwyc5aq7spjfpqwzl5xcmwkwd4egr7i",
+  };
+  document.getElementById("eval-grade").addEventListener("change", (e) => {
+    const audio = document.getElementById("eval-audioUrl");
+    const current = audio.value.trim();
+    const isPreset = current === "" || Object.values(GRADE_AUDIO).includes(current);
+    if (isPreset && GRADE_AUDIO[e.target.value]) audio.value = GRADE_AUDIO[e.target.value];
+  });
 
   document.getElementById("evaluation-form").addEventListener("submit", async (e) => {
     e.preventDefault();
