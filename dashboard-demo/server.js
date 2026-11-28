@@ -26,6 +26,42 @@ const XLSX = require("xlsx");
 const upload = multer({ storage: multer.memoryStorage(), limits: { fileSize: 5 * 1024 * 1024 } }); // 5MB cap
 
 const app = express();
+
+// panel.kalachain.in is served by a second Render service that still has the
+// compromised deployer key. When this instance's key is compromised (or
+// API_UPSTREAM is set), forward every /api call to the service that holds the
+// current key instead of minting here. Must run before express.json() so the
+// raw request body (JSON or file upload) is forwarded untouched.
+const COMPROMISED_WALLETS = ["0xf9f6419b00ce83c1747c04a25729cb9b0352c21a"];
+let keyIsCompromised = false;
+try {
+  const key = process.env.DEPLOYER_PRIVATE_KEY;
+  keyIsCompromised = !!key && COMPROMISED_WALLETS.includes(new ethers.Wallet(key).address.toLowerCase());
+} catch {}
+const API_UPSTREAM = process.env.API_UPSTREAM ||
+  (keyIsCompromised ? "https://certification-platform-xelj.onrender.com" : null);
+if (API_UPSTREAM) {
+  console.warn(`Forwarding /api requests to ${API_UPSTREAM}${keyIsCompromised ? " (this instance has a compromised key)" : ""}`);
+  app.use("/api", async (req, res) => {
+    try {
+      const hasBody = !["GET", "HEAD"].includes(req.method);
+      const headers = {};
+      if (req.headers["content-type"]) headers["content-type"] = req.headers["content-type"];
+      const upstream = await fetch(API_UPSTREAM + req.originalUrl, {
+        method: req.method,
+        headers,
+        ...(hasBody ? { body: req, duplex: "half" } : {}),
+      });
+      res.status(upstream.status);
+      const type = upstream.headers.get("content-type");
+      if (type) res.set("content-type", type);
+      res.send(Buffer.from(await upstream.arrayBuffer()));
+    } catch (err) {
+      res.status(502).json({ error: `Could not reach the minting server: ${err.message}` });
+    }
+  });
+}
+
 app.use(express.json());
 app.use(express.static(path.join(__dirname, "public")));
 
