@@ -522,4 +522,10 @@ app.post("/api/participants/bulk-upload", upload.single("file"), async (req, res
 const PORT = process.env.PORT || 3000;
 app.listen(PORT, () => {
   console.log(`Dashboard demo running at http://localhost:${PORT}`);
+  try {
+    console.log(`Contract: ${deployment.address} (${deployment.network})`);
+    console.log(`Minting wallet: ${getPlatformWalletAddress()}`);
+  } catch (err) {
+    console.error(`Wallet not configured: ${err.message}`);
+  }
 });
