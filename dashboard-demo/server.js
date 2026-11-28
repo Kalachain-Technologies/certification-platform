@@ -158,6 +158,17 @@ app.post("/api/participants", async (req, res) => {
 app.post("/api/participants/:id/approve", async (req, res) => {
   const { id } = req.params;
 
+  // Never mint twice: approving again is only allowed to retry a failed mint.
+  const { data: existing, error: fetchErr } = await supabase
+    .from("participants")
+    .select("certificate_status")
+    .eq("id", id)
+    .single();
+  if (fetchErr) return res.status(500).json({ error: fetchErr.message });
+  if (existing.certificate_status === "Issued") {
+    return res.status(409).json({ error: "This participant's certificate has already been issued." });
+  }
+
   // 1. Mark approved in Supabase
   const { data: updated, error: updateErr } = await supabase
     .from("participants")

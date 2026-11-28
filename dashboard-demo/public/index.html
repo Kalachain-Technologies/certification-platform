@@ -913,9 +913,12 @@ async function requireAuth() {
         certCell = `<span class="seal-badge pending"><span class="hex"></span>Not issued</span>`;
       }
 
+      // Approved but not issued means the mint failed; let the admin retry it.
       const actionCell = p.approval_status !== "Approved"
         ? `<button class="approve-btn" onclick="approveParticipant('${p.id}', this)">Approve</button>`
-        : "";
+        : p.certificate_status !== "Issued"
+          ? `<button class="approve-btn" onclick="approveParticipant('${p.id}', this)">Retry minting</button>`
+          : "";
 
       return `
         <tr>
