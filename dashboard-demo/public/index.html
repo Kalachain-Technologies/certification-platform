@@ -174,6 +174,16 @@
   body.fine-arts .phase-heading h2::before {
     content: "Fine Arts · "; color: var(--gold-700);
   }
+  /* Team section has its own two tabs and hides the Phase 1/2 + Resource Person tabs. */
+  .team-tab { display: none; }
+  body.team .team-tab { display: inline-block; }
+  body.team .tab-btn:not(.team-tab) { display: none; }
+  .team-preview {
+    font-size: 13px; line-height: 1.55; color: var(--navy-900); background: var(--gold-100);
+    border-radius: 7px; padding: 10px 12px; margin-top: 8px;
+  }
+  .team-preview b { font-size: 11px; letter-spacing: 0.05em; text-transform: uppercase; color: var(--gold-700); margin-right: 6px; }
+  .internship-only[hidden] { display: none; }
 
   .page {
     max-width: 980px;
@@ -235,20 +245,21 @@
     text-transform: uppercase; letter-spacing: 0.05em;
     color: var(--muted); margin-bottom: 6px;
   }
-  input, select {
+  input, select, textarea {
     width: 100%; padding: 10px 12px;
     border: 1px solid var(--border); border-radius: 7px;
     font-size: 14px; font-family: var(--font-body);
     background: #fbfcfe;
     transition: border-color 0.15s ease, box-shadow 0.15s ease, background 0.15s ease;
   }
-  input:focus, select:focus {
+  input:focus, select:focus, textarea:focus {
     outline: none;
     border-color: var(--gold-500);
     background: #fff;
     box-shadow: 0 0 0 3px rgba(193, 137, 58, 0.16);
   }
-  input::placeholder { color: #b6bfcc; }
+  input::placeholder, textarea::placeholder { color: #b6bfcc; }
+  textarea { resize: vertical; min-height: 78px; line-height: 1.5; }
   .other-input { margin-top: 8px; }
   .other-input[hidden] { display: none; }
   .inline-pair { display: flex; gap: 10px; }
@@ -365,6 +376,7 @@
     <div class="section-switch" role="tablist" aria-label="Certificate section">
       <button type="button" class="section-btn active" data-category="main">Main</button>
       <button type="button" class="section-btn" data-category="fine_arts">Fine Arts</button>
+      <button type="button" class="section-btn" data-category="team">Team</button>
     </div>
   </div>
 
@@ -375,6 +387,8 @@
     <button class="tab-btn" data-tab="tab-list-p2">Participants — Phase 2</button>
     <button class="tab-btn" data-tab="tab-register-rp">Add Resource Person</button>
     <button class="tab-btn" data-tab="tab-list-rp">Resource Persons</button>
+    <button class="tab-btn team-tab" data-tab="tab-register-team">Issue Team Certificate</button>
+    <button class="tab-btn team-tab" data-tab="tab-list-team">Team Certificates</button>
   </div>
 
   <div class="page">
@@ -762,6 +776,107 @@
       </div>
     </div>
 
+    <div class="tab-section" id="tab-register-team">
+      <div class="phase-heading">
+        <div>
+          <h2>Team &amp; Internship Certificates</h2>
+          <div class="phase-sub">Issue a Certificate of Merit or Internship to a team member, minted immediately</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3><span class="dot"></span>Issue Team Certificate</h3>
+        <form id="team-form">
+          <div>
+            <label>Certificate Type</label>
+            <select id="team-type">
+              <option value="merit">Certificate of Merit</option>
+              <option value="internship">Certificate of Internship</option>
+            </select>
+          </div>
+          <div>
+            <label>Issue Date</label>
+            <input type="date" id="team-issueDate" required>
+          </div>
+          <div class="full">
+            <label>Full Name</label>
+            <div class="inline-pair">
+              <select id="team-salutation">
+                <option>Ms.</option>
+                <option>Mr.</option>
+                <option>Mrs.</option>
+                <option>Dr.</option>
+                <option>Prof.</option>
+                <option value="">(none)</option>
+              </select>
+              <input type="text" id="team-name" required placeholder="e.g. Aiman">
+            </div>
+          </div>
+          <div>
+            <label>Email</label>
+            <input type="email" id="team-email" required>
+          </div>
+          <div>
+            <label>Designation / Role</label>
+            <input type="text" id="team-designation" required placeholder="e.g. Blockchain Technical Lead">
+          </div>
+          <div class="internship-only" hidden>
+            <label>Internship Start Date</label>
+            <input type="date" id="team-internshipStart">
+          </div>
+          <div class="internship-only" hidden>
+            <label>Internship End Date</label>
+            <input type="date" id="team-internshipEnd">
+          </div>
+          <div>
+            <label>Pronoun on Certificate</label>
+            <select id="team-pronoun">
+              <option value="her">her</option>
+              <option value="his">his</option>
+              <option value="their">their</option>
+            </select>
+          </div>
+          <div class="full">
+            <label id="team-contribution-label">Contribution — "In recognition of her significant contribution to …"</label>
+            <textarea id="team-contribution" required placeholder="e.g. the smart contract development, blockchain deployment and implementation of Kalachain’s digital certification platform"></textarea>
+            <div class="team-preview" id="team-preview"></div>
+          </div>
+          <div class="full">
+            <button type="submit">Issue Team Certificate</button>
+          </div>
+        </form>
+        <div class="error-msg" id="team-error"></div>
+        <div class="success-msg" id="team-success" role="status" aria-live="polite"></div>
+      </div>
+    </div>
+
+    <div class="tab-section" id="tab-list-team">
+      <div class="phase-heading">
+        <div>
+          <h2>Team Certificates</h2>
+          <div class="phase-sub">Certificates of Merit and Internship, minted on issue</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3><span class="dot"></span>Issued Team Certificates</h3>
+        <table>
+          <thead>
+            <tr>
+              <th>Name</th>
+              <th>Designation</th>
+              <th>Type</th>
+              <th>Certificate</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody id="team-body">
+            <tr><td colspan="5" class="empty-state">Loading...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
   </div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
@@ -802,9 +917,18 @@
     };
   }
 
+  function showTab(tabId) {
+    document.querySelector(`.tab-btn[data-tab="${tabId}"]`)?.click();
+  }
+
   function setSection(category) {
-    currentCategory = category === "fine_arts" ? "fine_arts" : "main";
+    currentCategory = ["fine_arts", "team"].includes(category) ? category : "main";
     document.body.classList.toggle("fine-arts", currentCategory === "fine_arts");
+    document.body.classList.toggle("team", currentCategory === "team");
+    // Team has its own tabs; move to a tab that exists in the chosen section.
+    const activeTeamTab = !!document.querySelector(".tab-btn.team-tab.active");
+    if (currentCategory === "team" && !activeTeamTab) showTab("tab-register-team");
+    if (currentCategory !== "team" && activeTeamTab) showTab("tab-register-p1");
     document.querySelectorAll(".section-btn").forEach(b =>
       b.classList.toggle("active", b.dataset.category === currentCategory));
     document.querySelectorAll(".fa-required").forEach(input => {
@@ -1232,6 +1356,168 @@ async function requireAuth() {
 
   loadResourcePersons();
   setInterval(loadResourcePersons, 5000);
+
+  // --- Team section (Certificate of Merit / Internship) ---
+  const TEAM_API = "/api/team-certificates";
+  const TEAM_TITLES = { merit: "Certificate of Merit", internship: "Certificate of Internship" };
+  const teamEl = id => document.getElementById(`team-${id}`);
+
+  // Same wording the certificate page prints.
+  function teamRecognitionLine({ type, pronoun, contribution }) {
+    const what = (contribution || "…").trim().replace(/[.\s]+$/, "");
+    return type === "internship"
+      ? `In recognition of ${pronoun} successful internship and valuable contribution to ${what}.`
+      : `In recognition of ${pronoun} significant contribution to ${what}.`;
+  }
+
+  function syncTeamForm() {
+    const type = teamEl("type").value;
+    const pronoun = teamEl("pronoun").value;
+    document.querySelectorAll("#team-form .internship-only").forEach(el => { el.hidden = type !== "internship"; });
+    teamEl("contribution-label").textContent = type === "internship"
+      ? `Contribution — "In recognition of ${pronoun} successful internship and valuable contribution to …"`
+      : `Contribution — "In recognition of ${pronoun} significant contribution to …"`;
+    teamEl("preview").innerHTML = `<b>Preview</b>${escapeHtml(teamRecognitionLine({ type, pronoun, contribution: teamEl("contribution").value }))}`;
+  }
+
+  // Default the pronoun from the salutation the admin picked; it stays editable.
+  teamEl("salutation").addEventListener("change", () => {
+    const s = teamEl("salutation").value;
+    if (s === "Ms." || s === "Mrs.") teamEl("pronoun").value = "her";
+    else if (s === "Mr.") teamEl("pronoun").value = "his";
+    syncTeamForm();
+  });
+  ["type", "pronoun", "contribution"].forEach(id => teamEl(id).addEventListener("input", syncTeamForm));
+  ["type", "pronoun"].forEach(id => teamEl(id).addEventListener("change", syncTeamForm));
+  const todayIso = () => new Date().toISOString().slice(0, 10);
+  teamEl("issueDate").value = todayIso();
+  syncTeamForm();
+
+  const mintingTeamInThisTab = new Set();
+  let allTeam = null;
+  async function loadTeam() {
+    const res = await fetch(TEAM_API);
+    const data = await res.json();
+    if (!res.ok) {
+      document.getElementById("team-body").innerHTML =
+        `<tr><td colspan="5"><div class="empty-state">${escapeHtml(data.error || "Could not load team certificates")}</div></td></tr>`;
+      return;
+    }
+    allTeam = data;
+    renderTeamTable();
+  }
+  sectionRerenderers.push(() => allTeam && renderTeamTable());
+
+  function renderTeamTable() {
+    const body = document.getElementById("team-body");
+    if (!allTeam.length) {
+      body.innerHTML = `<tr><td colspan="5"><div class="empty-state"><div class="hex-lg"></div>No team certificates yet — issue one above.</div></td></tr>`;
+      return;
+    }
+    body.innerHTML = allTeam.map(r => {
+      const issued = r.certificate_status === "Issued";
+      const inFlight = !issued && (r.minting || mintingTeamInThisTab.has(String(r.id)));
+      let certCell;
+      if (issued) {
+        const certUrl = `https://certificate.kalachain.in/certificate/?id=${r.tx_hash}`;
+        certCell = `
+          <div class="cert-cell-stack">
+            <span class="seal-badge issued"><span class="hex"></span>Issued</span>
+            <a class="cert-link" href="${certUrl}" target="_blank">View Certificate →</a>
+            <a class="cert-link" href="${certUrl}&download=1" target="_blank">Download JPG →</a>
+            <a class="cert-link" href="${escapeHtml(r.verification_link || "")}" target="_blank" style="color: var(--muted);">View Transaction →</a>
+            <span class="tx-hash">${escapeHtml(r.tx_hash)}</span>
+          </div>`;
+      } else if (inFlight) {
+        certCell = `<span class="seal-badge minting"><span class="hex"></span>Minting…</span>`;
+      } else {
+        certCell = `<span class="seal-badge failed"><span class="hex"></span>Mint failed</span>`;
+      }
+      const action = !issued && !inFlight
+        ? `<button class="approve-btn" onclick="retryTeamMint('${escapeHtml(String(r.id))}', this)">Retry minting</button>`
+        : "";
+      const fullName = [r.salutation, r.name].filter(Boolean).join(" ");
+      return `
+        <tr>
+          <td data-label="Name" class="name-cell">${escapeHtml(fullName)}</td>
+          <td data-label="Designation">${escapeHtml(r.designation)}</td>
+          <td data-label="Type">${escapeHtml(TEAM_TITLES[r.certificate_type] || TEAM_TITLES.merit)}</td>
+          <td data-label="Certificate">${certCell}</td>
+          <td data-label="">${action}</td>
+        </tr>`;
+    }).join("");
+  }
+
+  async function retryTeamMint(id, btnEl) {
+    btnEl.disabled = true;
+    mintingTeamInThisTab.add(String(id));
+    renderTeamTable();
+    try {
+      const res = await fetch(`${TEAM_API}/${id}/mint`, { method: "POST" });
+      const result = await res.json();
+      if (!res.ok) throw new Error(result.error || "Minting failed");
+    } catch (err) {
+      alert(`Error: ${err.message}`);
+    } finally {
+      mintingTeamInThisTab.delete(String(id));
+      await loadTeam();
+    }
+  }
+  window.retryTeamMint = retryTeamMint;
+
+  document.getElementById("team-form").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const errorEl = document.getElementById("team-error");
+    errorEl.textContent = "";
+    showSuccess("team-success", "");
+
+    const type = teamEl("type").value;
+    const internshipStart = teamEl("internshipStart").value;
+    const internshipEnd = teamEl("internshipEnd").value;
+    if (type === "internship" && internshipStart && internshipEnd && internshipEnd < internshipStart) {
+      errorEl.textContent = "Internship End Date cannot be before the Start Date.";
+      return;
+    }
+
+    const payload = {
+      certificateType: type,
+      salutation: teamEl("salutation").value,
+      name: teamEl("name").value,
+      email: teamEl("email").value,
+      designation: teamEl("designation").value,
+      pronoun: teamEl("pronoun").value,
+      contribution: teamEl("contribution").value,
+      issueDate: teamEl("issueDate").value,
+      internshipStart: type === "internship" ? internshipStart : "",
+      internshipEnd: type === "internship" ? internshipEnd : "",
+    };
+
+    const submitBtn = e.target.querySelector('button[type="submit"]');
+    submitBtn.disabled = true;
+    submitBtn.textContent = "Issuing & Minting...";
+    try {
+      const res = await fetch(TEAM_API, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      });
+      const result = await res.json();
+      if (!res.ok) throw new Error(result.error || "Failed to issue team certificate");
+      showSuccess("team-success", `✓ ${TEAM_TITLES[type]} issued for ${payload.name}.`);
+      e.target.reset();
+      teamEl("issueDate").value = todayIso();
+      syncTeamForm();
+    } catch (err) {
+      errorEl.textContent = err.message;
+    } finally {
+      submitBtn.disabled = false;
+      submitBtn.textContent = "Issue Team Certificate";
+      await loadTeam();
+    }
+  });
+
+  loadTeam();
+  setInterval(loadTeam, 5000);
   })();
 </script>
 </body>

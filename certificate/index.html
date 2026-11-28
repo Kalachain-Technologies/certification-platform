@@ -4,6 +4,9 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Certificate Verification - Kalachain</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;1,700&family=Poppins:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
 :root {
   --paper: #ffffff;
@@ -507,6 +510,83 @@
     .fa-chain { width: 30px; height: 30px; }
   }
 
+  /* ---------- Team certificate (Certificate of Merit / Internship, landscape) ---------- */
+  .tc-cert {
+    --tc-navy: #11275c;
+    --tc-gold: #c9a245;
+    --tc-gold-soft: #f6e3b0;
+    --tc-ink: #2a2f3a;
+    max-width: 1000px;
+    width: min(100%, 1000px);
+    padding: clamp(18px, 3vw, 30px) clamp(18px, 5vw, 60px) clamp(40px, 6.6vw, 66px);
+    border: 2px solid var(--tc-gold);
+    border-radius: 2px;
+    background: #fff;
+    text-align: center;
+    color: var(--tc-ink);
+    font-family: 'Poppins', Arial, sans-serif;
+    box-shadow: 0 14px 34px rgba(17, 39, 92, 0.16);
+  }
+  .tc-cert::before { inset: 9px; border: 1px solid var(--tc-gold); opacity: 0.55; }
+  .tc-cert > * { position: relative; z-index: 1; }
+  /* Navy + gold corner waves (images, so the JPG export draws them cleanly). */
+  .tc-cert > .tc-wave { position: absolute; bottom: 0; z-index: 0; width: min(32%, 320px); height: clamp(46px, 8.4vw, 84px); pointer-events: none; }
+  .tc-wave.left { left: 0; }
+  .tc-wave.right { right: 0; }
+  .tc-logo { display: block; width: clamp(140px, 25vw, 250px); height: auto; margin: 0 auto 4px; }
+  .tc-title-row { display: flex; align-items: center; justify-content: center; gap: clamp(10px, 2.4vw, 24px); margin: 2px 0 4px; }
+  .tc-rule { flex: 0 1 130px; height: 2px; background: linear-gradient(90deg, transparent, var(--tc-gold) 30%, var(--tc-gold) 70%, transparent); }
+  .tc-title {
+    margin: 0; font-family: 'Playfair Display', Georgia, serif; font-weight: 700;
+    font-size: clamp(26px, 5.4vw, 54px); line-height: 1.1; color: var(--tc-navy); white-space: nowrap;
+  }
+  .tc-awarded { font-size: clamp(13px, 1.9vw, 19px); color: #3b3f48; margin: 4px 0 2px; }
+  .tc-name {
+    font-family: 'Playfair Display', Georgia, serif; font-style: italic; font-weight: 700;
+    font-size: clamp(30px, 6vw, 58px); line-height: 1.15; color: var(--tc-navy); margin: 0 0 10px;
+  }
+  .tc-pill {
+    display: inline-block; background: linear-gradient(180deg, #fbecc6, var(--tc-gold-soft));
+    border-radius: 14px; padding: clamp(6px, 1vw, 9px) clamp(22px, 5vw, 48px);
+    font-weight: 600; font-size: clamp(14px, 2.2vw, 22px); color: var(--tc-navy);
+    box-shadow: 0 2px 6px rgba(201, 162, 69, 0.25);
+  }
+  .tc-text {
+    max-width: 780px; margin: clamp(12px, 2vw, 20px) auto 0;
+    font-size: clamp(13px, 1.95vw, 19.5px); line-height: 1.5; color: #23262d;
+  }
+  .tc-period { margin: 6px 0 0; font-size: clamp(11.5px, 1.5vw, 15px); color: #4a4f5a; }
+  .tc-bottom {
+    display: grid; grid-template-columns: 1fr auto 1fr; align-items: end;
+    gap: clamp(10px, 3vw, 30px); margin-top: clamp(14px, 2.4vw, 24px);
+  }
+  .tc-date { justify-self: start; text-align: center; padding-bottom: clamp(14px, 2.4vw, 26px); }
+  .tc-date .tc-line { width: clamp(110px, 20vw, 200px); height: 1.5px; background: var(--tc-gold); margin: 0 auto 8px; }
+  .tc-date span { font-size: clamp(12px, 1.6vw, 16px); color: #23262d; font-weight: 500; }
+  .tc-seal-wrap { position: relative; width: clamp(92px, 14vw, 136px); }
+  .tc-seal { display: block; width: 100%; height: auto; }
+  .tc-seal-logo {
+    position: absolute; left: 50%; top: 0; transform: translateX(-50%);
+    width: 52%; margin-top: 15.5%; border-radius: 50%; background: #fff;
+  }
+  .tc-verify { justify-self: end; display: flex; flex-direction: column; align-items: center; gap: 6px; }
+  .tc-verify .qr-box img, .tc-verify .qr-box canvas { width: clamp(70px, 9.5vw, 92px); height: clamp(70px, 9.5vw, 92px); display: block; }
+  .tc-verify-caption { font-size: clamp(10.5px, 1.4vw, 13.5px); line-height: 1.35; color: #23262d; }
+  .tc-chain { margin-top: 4px; font-size: 11px; }
+  .tc-chain a { color: var(--tc-navy); font-weight: 600; text-decoration: none; }
+  .exporting .tc-chain { display: none; }
+  .exporting.certificate-container.tc-cert { width: 1000px; box-shadow: none; }
+  .exporting .tc-wave { width: 320px; height: 84px; }
+  @media (max-width: 560px) {
+    .tc-bottom { grid-template-columns: 1fr 1fr; }
+    .tc-seal-wrap { grid-column: 1 / -1; grid-row: 1; justify-self: center; }
+    .tc-date, .tc-verify { justify-self: center; padding-bottom: 0; }
+  }
+  .exporting .tc-bottom { grid-template-columns: 1fr auto 1fr; }
+  .exporting .tc-seal-wrap { grid-column: auto; grid-row: auto; }
+  .exporting .tc-date { justify-self: start; padding-bottom: 26px; }
+  .exporting .tc-verify { justify-self: end; }
+
   .cert-actions { margin-top: 16px; text-align: center; font-family: Arial, sans-serif; }
   .download-btn {
     background: var(--gold); color: #fff; border: none; border-radius: 6px;
@@ -891,6 +971,7 @@
     btn.disabled = true;
     btn.textContent = "Preparing image...";
     try {
+      if (document.fonts) await document.fonts.ready; // web fonts must be in the JPG
       const canvas = await html2canvas(root, {
         scale: 2,
         backgroundColor: "#ffffff",
@@ -898,7 +979,7 @@
         windowWidth: 1100,
         onclone: doc => doc.getElementById("certificate-root").classList.add("exporting"),
       });
-      const recipient = (root.querySelector(".name")?.textContent || "certificate")
+      const recipient = (root.querySelector(".name, .fa-name, .tc-name")?.textContent || "certificate")
         .trim().toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
       const link = document.createElement("a");
       link.download = `kalachain-certificate-${recipient || "download"}.jpg`;
@@ -1172,6 +1253,74 @@
     `;
   }
 
+  // --- Team certificate (Certificate of Merit / Internship) ----------------
+  const TC_TITLES = { merit: "Certificate of Merit", internship: "Certificate of Internship" };
+
+  function tcDate(value) {
+    if (!value) return "";
+    const d = new Date(String(value).slice(0, 10));
+    return isNaN(d) ? "" : d.toLocaleDateString("en-GB", { timeZone: "UTC", day: "numeric", month: "long", year: "numeric" });
+  }
+
+  // Gold rosette with navy ribbon tails; the K emblem image sits in the centre.
+  function tcSealSvg() {
+    const cx = 70, cy = 66, points = [];
+    for (let i = 0; i < 48; i++) {
+      const r = i % 2 ? 58 : 64, a = (Math.PI * i) / 24;
+      points.push(`${(cx + r * Math.sin(a)).toFixed(1)},${(cy - r * Math.cos(a)).toFixed(1)}`);
+    }
+    return `<svg class="tc-seal" viewBox="0 0 140 176" aria-hidden="true">
+        <defs>
+          <linearGradient id="tcGold" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" stop-color="#f8df8f"/><stop offset="0.5" stop-color="#d9a93f"/><stop offset="1" stop-color="#a8761c"/>
+          </linearGradient>
+          <linearGradient id="tcGoldRing" x1="1" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#fbe9b0"/><stop offset="1" stop-color="#c8922b"/>
+          </linearGradient>
+        </defs>
+        <path d="M44 104 L26 170 L45 158 L57 176 L72 112 Z" fill="#11275c"/>
+        <path d="M96 104 L114 170 L95 158 L83 176 L68 112 Z" fill="#1a3878"/>
+        <polygon points="${points.join(" ")}" fill="url(#tcGold)"/>
+        <circle cx="${cx}" cy="${cy}" r="52" fill="url(#tcGoldRing)"/>
+        <circle cx="${cx}" cy="${cy}" r="46" fill="#fff" stroke="#b8862a" stroke-width="1.5"/>
+      </svg>`;
+  }
+
+  function renderTeamCertificate(row) {
+    const type = TC_TITLES[row.certificate_type] ? row.certificate_type : "merit";
+    const pronoun = ["her", "his", "their"].includes(row.pronoun) ? row.pronoun : "their";
+    const contribution = String(row.contribution || "").trim().replace(/[.\s]+$/, "");
+    const salutation = String(row.salutation || "").replace(/\.$/, ""); // "Ms." -> "Ms", as on the printed design
+    const fullName = [salutation, row.name].filter(Boolean).join(" ");
+    const recognition = type === "internship"
+      ? `In recognition of ${pronoun} successful internship and valuable contribution to ${contribution}.`
+      : `In recognition of ${pronoun} significant contribution to ${contribution}.`;
+    const start = tcDate(row.internship_start), end = tcDate(row.internship_end);
+    const period = type === "internship" && start
+      ? `Internship period: ${start}${end ? ` – ${end}` : ""}` : "";
+
+    const root = document.getElementById("certificate-root");
+    root.className = "certificate-container tc-cert";
+    root.innerHTML = `
+      <img class="tc-wave left" src="team-wave-left.png" alt=""><img class="tc-wave right" src="team-wave-right.png" alt="">
+      <img class="tc-logo" src="kalachain-logo-wide.png" alt="Kalachain Creative Technologies Private Limited">
+      <div class="tc-title-row"><span class="tc-rule"></span><h1 class="tc-title">${TC_TITLES[type]}</h1><span class="tc-rule"></span></div>
+      <p class="tc-awarded">This certificate is awarded to</p>
+      <div class="tc-name">${escapeHtml(fullName)}</div>
+      <div class="tc-pill">${escapeHtml(row.designation || "")}</div>
+      <p class="tc-text">${escapeHtml(recognition)}</p>
+      ${period ? `<p class="tc-period">${escapeHtml(period)}</p>` : ""}
+      <div class="tc-bottom">
+        <div class="tc-date"><div class="tc-line"></div><span>${escapeHtml(tcDate(row.issue_date || row.created_at))}</span></div>
+        <div class="tc-seal-wrap">${tcSealSvg()}<img class="tc-seal-logo" src="kalachain-emblem.png" alt=""></div>
+        <div class="tc-verify">
+          ${row.tx_hash ? `<div class="qr-box" data-url="${escapeHtml(certificateUrl(row))}"></div>` : ""}
+          <div class="tc-verify-caption">Verify Certificate<br>certificate.kalachain.in</div>
+          ${row.verification_link ? `<div class="tc-chain">Token #${escapeHtml(String(row.token_id || ""))} · <a href="${escapeHtml(row.verification_link)}">PolygonScan &rarr;</a></div>` : ""}
+        </div>
+      </div>`;
+  }
+
   async function fetchFromTable(table, txHash, column = "tx_hash") {
     const res = await fetch(
       `${SUPABASE_URL}/rest/v1/${table}?${column}=eq.${encodeURIComponent(txHash)}&select=*`,
@@ -1193,28 +1342,32 @@
       return;
     }
     try {
-      let [participantRows, evaluationRows, resourcePersonRows] = await Promise.all([
+      let [participantRows, evaluationRows, resourcePersonRows, teamRows] = await Promise.all([
         fetchFromTable("participants", txHash),
         fetchFromTable("evaluations", txHash),
-        // Tolerate the table not existing yet so older certificates still load.
+        // Tolerate these tables not existing yet so older certificates still load.
         fetchFromTable("resource_persons", txHash).catch(() => []),
+        fetchFromTable("team_certificates", txHash).catch(() => []),
       ]);
 
       // Links shared before the contract migration use the original tx hash,
       // now kept in legacy_tx_hash. Tolerate the column not existing yet.
-      if (!participantRows.length && !evaluationRows.length && !resourcePersonRows.length) {
+      if (!participantRows.length && !evaluationRows.length && !resourcePersonRows.length && !teamRows.length) {
         const legacy = (table) => fetchFromTable(table, txHash, "legacy_tx_hash").catch(() => []);
         [participantRows, evaluationRows, resourcePersonRows] = await Promise.all([
           legacy("participants"), legacy("evaluations"), legacy("resource_persons"),
         ]);
       }
 
-      const [row, kind] = resourcePersonRows.length ? [resourcePersonRows[0], "appreciation"]
+      const [row, kind] = teamRows.length ? [teamRows[0], "team"]
+        : resourcePersonRows.length ? [resourcePersonRows[0], "appreciation"]
         : evaluationRows.length ? [evaluationRows[0], "evaluation"]
         : participantRows.length ? [participantRows[0], "participation"]
         : [null, null];
 
-      if (row && isFineArts(row)) {
+      if (kind === "team") {
+        renderTeamCertificate(row);
+      } else if (row && isFineArts(row)) {
         renderFineArtsCertificate(row, kind);
       } else if (kind === "appreciation") {
         renderAppreciationCertificate(row);

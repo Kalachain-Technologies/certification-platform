@@ -486,6 +486,132 @@ app.post("/api/resource-persons", async (req, res) => {
   }
 });
 
+// --- Team routes (Certificate of Merit / Certificate of Internship) ---
+// Issued to Kalachain team members and interns. Saved and minted in one action,
+// like resource persons; a failed mint can be retried from the dashboard.
+
+const TEAM_TYPES = ["merit", "internship"];
+const TEAM_TITLES = { merit: "Certificate of Merit", internship: "Certificate of Internship" };
+const PRONOUNS = ["her", "his", "their"];
+// Team certificates being minted right now (same role as mintingParticipants).
+const mintingTeam = new Set();
+
+app.get("/api/team-certificates", async (req, res) => {
+  const { data, error } = await supabase
+    .from("team_certificates")
+    .select("*")
+    .order("created_at", { ascending: false });
+  if (error) return res.status(500).json({ error: error.message });
+  res.json(data.map((r) => ({ ...r, minting: mintingTeam.has(String(r.id)) })));
+});
+
+async function withTeamMintLock(id, res, fn) {
+  const key = String(id);
+  if (mintingTeam.has(key)) {
+    return res.status(409).json({ error: "This certificate is already being minted. Please wait a moment." });
+  }
+  mintingTeam.add(key);
+  try {
+    await fn();
+  } finally {
+    mintingTeam.delete(key);
+  }
+}
+
+// Mints one team certificate and writes the result back. Throws on failure.
+async function mintTeamCertificate(record) {
+  const contractInstance = getContract();
+  const fullName = [record.salutation, record.name].filter(Boolean).join(" ");
+  const tx = await contractInstance.issueCertificate(
+    getPlatformWalletAddress(),
+    0, // CertKind.PARTICIPATION (the contract has no separate team kind)
+    fullName,
+    `${TEAM_TITLES[record.certificate_type] || TEAM_TITLES.merit}: ${record.designation}`,
+    ""
+  );
+  const receipt = await tx.wait();
+  const event = receipt.logs
+    .map((log) => { try { return contractInstance.interface.parseLog(log); } catch { return null; } })
+    .find((e) => e && e.name === "CertificateIssued");
+  const { data, error } = await supabase
+    .from("team_certificates")
+    .update({
+      certificate_status: "Issued",
+      token_id: event ? event.args.tokenId.toString() : null,
+      tx_hash: tx.hash,
+      verification_link: buildVerificationLink(tx.hash),
+    })
+    .eq("id", record.id)
+    .select();
+  if (error) throw new Error(`Minted (tx ${tx.hash}) but saving the result failed: ${error.message}`);
+  return data[0];
+}
+
+app.post("/api/team-certificates", async (req, res) => {
+  const {
+    certificateType, salutation, name, email, designation, pronoun, contribution,
+    issueDate, internshipStart, internshipEnd,
+  } = req.body;
+  const text = (v) => String(v ?? "").trim();
+  const type = TEAM_TYPES.includes(certificateType) ? certificateType : "merit";
+
+  if (!text(name) || !text(email) || !text(designation) || !text(contribution)) {
+    return res.status(400).json({ error: "name, email, designation, and contribution are required" });
+  }
+  if (type === "internship" && internshipStart && internshipEnd && internshipEnd < internshipStart) {
+    return res.status(400).json({ error: "Internship end date cannot be before the start date" });
+  }
+
+  const { data: inserted, error: insertErr } = await supabase
+    .from("team_certificates")
+    .insert([{
+      certificate_type: type,
+      salutation: SALUTATIONS.includes(salutation) ? salutation : null,
+      name: text(name),
+      email: text(email),
+      designation: text(designation),
+      pronoun: PRONOUNS.includes(pronoun) ? pronoun : "their",
+      contribution: text(contribution).replace(/[.\s]+$/, ""),
+      issue_date: issueDate || new Date().toISOString().slice(0, 10),
+      internship_start: type === "internship" ? (internshipStart || null) : null,
+      internship_end: type === "internship" ? (internshipEnd || null) : null,
+      wallet_address: getPlatformWalletAddress(),
+    }])
+    .select();
+  if (insertErr) return res.status(500).json({ error: insertErr.message });
+  const record = inserted[0];
+
+  await withTeamMintLock(record.id, res, async () => {
+    try {
+      res.json({ success: true, teamCertificate: await mintTeamCertificate(record) });
+    } catch (mintErr) {
+      console.error("Team certificate minting failed:", mintErr.message);
+      res.status(500).json({ error: `Saved, but minting failed: ${mintErr.message}` });
+    }
+  });
+});
+
+// Retry a team certificate whose mint failed.
+app.post("/api/team-certificates/:id/mint", async (req, res) => {
+  await withTeamMintLock(req.params.id, res, async () => {
+    const { data: record, error } = await supabase
+      .from("team_certificates")
+      .select("*")
+      .eq("id", req.params.id)
+      .single();
+    if (error) return res.status(500).json({ error: error.message });
+    if (record.certificate_status === "Issued") {
+      return res.status(409).json({ error: "This certificate has already been issued." });
+    }
+    try {
+      res.json({ success: true, teamCertificate: await mintTeamCertificate(record) });
+    } catch (mintErr) {
+      console.error("Team certificate minting failed:", mintErr.message);
+      res.status(500).json({ error: `Minting failed: ${mintErr.message}` });
+    }
+  });
+});
+
 // Bulk-add participants from an uploaded Excel file. Every row is inserted
 // as approval_status = "Pending" -- deliberately NOT auto-approved. Uploading
 // a spreadsheet only gets people INTO the system; an admin still has to
