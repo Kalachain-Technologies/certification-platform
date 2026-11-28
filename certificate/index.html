@@ -268,11 +268,35 @@
   .verify-link { color: var(--gold); text-decoration: none; font-weight: 700; }
 
   /* "Scan to view & verify" QR: opens this certificate on the official domain. */
-  .cert-qr { display: flex; flex-direction: column; align-items: center; gap: 6px; margin: 2px auto 14px; }
-  .cert-qr .qr-box { background: #fff; padding: 5px; border: 1px solid var(--card-border); border-radius: 6px; }
-  .cert-qr .qr-box img, .cert-qr .qr-box canvas { width: 96px; height: 96px; display: block; }
-  .cert-qr strong { font-size: 11.5px; letter-spacing: 0.5px; color: var(--ink); }
-  .cert-qr span { font-size: 10.5px; color: var(--ink-soft); }
+  .blockchain-footer.has-qr { display: flex; align-items: center; gap: 30px; text-align: left; }
+  .has-qr .footer-text { flex: 1; min-width: 0; }
+  .has-qr .tx-hash { margin-bottom: 10px; }
+  .cert-qr { flex: none; display: flex; flex-direction: column; align-items: center; gap: 8px; }
+  .qr-frame {
+    position: relative; padding: 7px; background: #fff;
+    border: 1px solid var(--card-border); border-radius: 3px;
+  }
+  /* Gold corner brackets, like a seal. */
+  .qr-frame::before, .qr-frame::after {
+    content: ""; position: absolute; width: 14px; height: 14px; border: 2px solid var(--gold);
+  }
+  .qr-frame::before { top: -4px; left: -4px; border-right: 0; border-bottom: 0; }
+  .qr-frame::after { bottom: -4px; right: -4px; border-left: 0; border-top: 0; }
+  .cert-qr .qr-box img, .cert-qr .qr-box canvas { width: 92px; height: 92px; display: block; }
+  .qr-caption {
+    font-size: 9.5px; font-weight: 700; letter-spacing: 2.2px; text-transform: uppercase;
+    color: var(--gold); line-height: 1.5; text-align: center;
+  }
+  .qr-caption small {
+    display: block; font-size: 8.5px; font-weight: 400; letter-spacing: 0.4px;
+    text-transform: none; color: var(--ink-soft);
+  }
+  @media (max-width: 640px) {
+    .blockchain-footer.has-qr { flex-direction: column-reverse; align-items: stretch; gap: 18px; text-align: center; }
+    .has-qr .cert-qr { align-self: center; }
+  }
+  /* The JPG always uses the desktop layout. */
+  .exporting .blockchain-footer.has-qr { flex-direction: row; text-align: left; }
 
   /* Certificate of Appreciation (resource persons) */
   .appreciation .recipient-section { margin-bottom: 22px; }
@@ -822,9 +846,8 @@
     if (!row.tx_hash) return "";
     return `
         <div class="cert-qr">
-            <div class="qr-box" data-url="${escapeHtml(certificateUrl(row))}"></div>
-            <strong>Scan to view &amp; verify this certificate</strong>
-            <span>certificate.kalachain.in</span>
+            <div class="qr-frame"><div class="qr-box" data-url="${escapeHtml(certificateUrl(row))}"></div></div>
+            <div class="qr-caption">Scan to Verify<small>certificate.kalachain.in</small></div>
         </div>`;
   }
 
@@ -1037,12 +1060,15 @@
         <div class="signature-title">Founder, Director</div>
     </div>
 
-    <div class="blockchain-footer">
-        ${certQr(row)}
-        <div class="hosted-by">Hosted by: <strong>Kalachain Creative Technologies</strong></div>        <div class="footer-row"><strong>Status:</strong> Permanently Witnessed</div>
+    <div class="blockchain-footer${row.tx_hash ? " has-qr" : ""}">
+      <div class="footer-text">
+        <div class="hosted-by">Hosted by: <strong>Kalachain Creative Technologies</strong></div>
+        <div class="footer-row"><strong>Status:</strong> Permanently Witnessed</div>
         <div class="tx-label">On-Chain Transaction Hash:</div>
         <span class="tx-hash">${escapeHtml(row.tx_hash || "")}</span>
         <a href="${row.verification_link}" class="verify-link">Verify on PolygonScan &rarr;</a>
+      </div>
+      ${certQr(row)}
     </div>
     `;
   }
@@ -1123,12 +1149,14 @@
         <div class="signature-title">Founder &amp; Director</div>
     </div>
 
-    <div class="blockchain-footer">
-        ${certQr(row)}
+    <div class="blockchain-footer${row.tx_hash ? " has-qr" : ""}">
+      <div class="footer-text">
         <div class="footer-row"><strong>Status:</strong> Permanently Witnessed</div>
         <div class="tx-label">On-Chain Transaction Hash:</div>
         <span class="tx-hash">${escapeHtml(row.tx_hash || "")}</span>
         <a href="${escapeHtml(row.verification_link || "")}" class="verify-link">Verify on PolygonScan &rarr;</a>
+      </div>
+      ${certQr(row)}
     </div>
     `;
   }

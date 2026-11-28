@@ -123,7 +123,9 @@ function buildVerificationLink(txHash) {
 // "main" certificates are Kalachain-branded. "fine_arts" certificates show the
 // host university at the top and Kalachain only as "Powered by" at the bottom.
 // Main records omit these columns entirely so the table defaults apply.
-function sectionFields(body) {
+// Only the evaluations table has artwork_category, so only evaluations pass
+// { artwork: true }; sending it for participants/resource persons fails the insert.
+function sectionFields(body, { artwork = false } = {}) {
   if (body.category !== "fine_arts") return { fields: {} };
   const text = (v) => String(v || "").trim() || null;
   const hostUniversity = text(body.hostUniversity);
@@ -134,7 +136,7 @@ function sectionFields(body) {
       host_university: hostUniversity,
       venue: text(body.venue),
       art_disciplines: text(body.artDisciplines),
-      ...(body.artworkCategory !== undefined ? { artwork_category: text(body.artworkCategory) } : {}),
+      ...(artwork ? { artwork_category: text(body.artworkCategory) } : {}),
     },
   };
 }
@@ -299,7 +301,7 @@ app.post("/api/evaluations", async (req, res) => {
   if (viva !== null && !(Number.isInteger(viva) && viva >= 0 && viva <= 30)) {
     return res.status(400).json({ error: "Viva marks must be a whole number from 0 to 30" });
   }
-  const section = sectionFields(req.body);
+  const section = sectionFields(req.body, { artwork: true });
   if (section.error) return res.status(400).json({ error: section.error });
 
   // 1. Save the evaluation record first
