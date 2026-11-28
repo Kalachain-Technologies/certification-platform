@@ -146,6 +146,11 @@ const needsResourcePerson = (body) => body.category !== "fine_arts";
 
 // --- API routes ---
 
+// Participants whose certificate is being minted right now. The dashboard uses
+// this to show "Minting…" (not a Retry button) while a mint is in flight, and
+// approve refuses a second concurrent mint for the same participant.
+const mintingParticipants = new Set();
+
 // List all participants
 app.get("/api/participants", async (req, res) => {
   const { data, error } = await supabase
@@ -153,7 +158,7 @@ app.get("/api/participants", async (req, res) => {
     .select("*")
     .order("created_at", { ascending: false });
   if (error) return res.status(500).json({ error: error.message });
-  res.json(data);
+  res.json(data.map((p) => ({ ...p, minting: mintingParticipants.has(String(p.id)) })));
 });
 
 // Register a new participant (the "registration" step)
@@ -194,6 +199,19 @@ app.post("/api/participants", async (req, res) => {
 // This is the core of the whole demo: one click, everything downstream
 // happens with no further manual action.
 app.post("/api/participants/:id/approve", async (req, res) => {
+  const key = String(req.params.id);
+  if (mintingParticipants.has(key)) {
+    return res.status(409).json({ error: "This certificate is already being minted. Please wait a moment." });
+  }
+  mintingParticipants.add(key);
+  try {
+    await approveAndMint(req, res);
+  } finally {
+    mintingParticipants.delete(key);
+  }
+});
+
+async function approveAndMint(req, res) {
   const { id } = req.params;
 
   // Never mint twice: approving again is only allowed to retry a failed mint.
@@ -253,7 +271,7 @@ app.post("/api/participants/:id/approve", async (req, res) => {
     console.error("Minting failed:", mintErr.message);
     res.status(500).json({ error: `Approved, but minting failed: ${mintErr.message}` });
   }
-});
+}
 
 // --- Phase 2: Evaluation routes ---
 

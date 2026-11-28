@@ -469,12 +469,20 @@
     display: inline-block; margin-top: 4px; font-family: Arial, sans-serif; font-size: 12px;
     font-weight: 700; color: var(--fa-maroon); text-decoration: none;
   }
-  /* QR is only part of the downloaded JPG; on screen the PolygonScan link is shown. */
-  .fa-qr { display: none; flex-direction: column; align-items: center; gap: 4px; flex: none; }
-  .fa-qr .qr-box, .fa-qr .qr-box img, .fa-qr .qr-box canvas { width: 76px; height: 76px; display: block; }
-  .fa-qr span { font-family: Arial, sans-serif; font-size: 11px; font-weight: 700; color: var(--fa-navy); }
-  .exporting .fa-qr { display: flex; }
+  /* The PolygonScan link is shown on screen only; the JPG relies on the QR. */
+  /* Same framed "Scan to Verify" seal as the main certificates, in Fine Arts colours. */
+  .fa-qr .qr-box img, .fa-qr .qr-box canvas { width: 84px; height: 84px; }
+  .fa-qr .qr-frame { border-color: var(--fa-gold-soft); }
+  .fa-qr .qr-frame::before, .fa-qr .qr-frame::after { border-color: var(--fa-gold); }
+  .fa-qr .qr-caption { font-family: Arial, sans-serif; color: var(--fa-maroon); }
+  .fa-qr .qr-caption small { color: var(--fa-ink); }
   .exporting .fa-verify-link { display: none; }
+  @media (max-width: 640px) {
+    .fa-footer { flex-direction: column; text-align: center; }
+    .fa-provider { justify-content: center; }
+  }
+  .exporting .fa-footer { flex-direction: row; text-align: left; }
+  .exporting .fa-provider { justify-content: flex-start; }
   .exporting.certificate-container.fa-cert { width: 640px; box-shadow: none; }
 
   @media (max-width: 640px) {
@@ -729,7 +737,10 @@
             </div>
             ${row.verification_link ? `<a class="fa-verify-link" href="${escapeHtml(row.verification_link)}">Verify on PolygonScan &rarr;</a>` : ""}
         </div>
-        <div class="fa-qr"><div class="qr-box" data-url="${escapeHtml(verifyUrl)}"></div><span>Scan to Verify</span></div>
+        ${row.tx_hash ? `<div class="fa-qr cert-qr">
+            <div class="qr-frame"><div class="qr-box" data-url="${escapeHtml(verifyUrl)}"></div></div>
+            <div class="qr-caption">Scan to Verify<small>certificate.kalachain.in</small></div>
+        </div>` : ""}
     </div>`;
   }
 

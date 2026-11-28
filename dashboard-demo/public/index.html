@@ -300,6 +300,7 @@
   .seal-badge.issued { background: var(--green-100); color: var(--green-700); }
   .seal-badge.minting { background: var(--purple-100); color: var(--purple-700); }
   .seal-badge.minting .hex { animation: pulse 1.1s ease-in-out infinite; }
+  .seal-badge.failed { background: var(--red-100); color: var(--red-700); }
   @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.35; } }
 
   a.cert-link {
@@ -887,7 +888,8 @@ async function requireAuth() {
     allParticipants = await res.json();
     renderTable(allParticipants.filter(inCurrentSection));
   }
-  sectionRerenderers.push(() => allParticipants && renderTable(allParticipants.filter(inCurrentSection)));
+  const rerenderParticipants = () => allParticipants && renderTable(allParticipants.filter(inCurrentSection));
+  sectionRerenderers.push(rerenderParticipants);
 
   function renderTable(participants) {
     const body = document.getElementById("participants-body");
@@ -901,6 +903,10 @@ async function requireAuth() {
         ? `<span class="seal-badge approved"><span class="hex"></span>Approved</span>`
         : `<span class="seal-badge pending"><span class="hex"></span>Pending</span>`;
 
+      // In flight = minting on the server right now (any admin) or started from this tab.
+      const inFlight = p.certificate_status !== "Issued" && (p.minting || mintingInThisTab.has(String(p.id)));
+      const mintFailed = p.approval_status === "Approved" && p.certificate_status !== "Issued" && !inFlight;
+
       let certCell;
       if (p.certificate_status === "Issued") {
         const certUrl = `https://certificate.kalachain.in/certificate/?id=${p.tx_hash}`;
@@ -912,18 +918,20 @@ async function requireAuth() {
             <a class="cert-link" href="${p.verification_link}" target="_blank" style="color: var(--muted);">View Transaction →</a>
             <span class="tx-hash">${p.tx_hash}</span>
           </div>`;
-      } else if (p.approval_status === "Approved") {
+      } else if (inFlight) {
         certCell = `<span class="seal-badge minting"><span class="hex"></span>Minting…</span>`;
+      } else if (mintFailed) {
+        certCell = `<span class="seal-badge failed"><span class="hex"></span>Mint failed</span>`;
       } else {
         certCell = `<span class="seal-badge pending"><span class="hex"></span>Not issued</span>`;
       }
 
-      // Approved but not issued means the mint failed; let the admin retry it.
-      const actionCell = p.approval_status !== "Approved"
-        ? `<button class="approve-btn" onclick="approveParticipant('${p.id}', this)">Approve</button>`
-        : p.certificate_status !== "Issued"
+      // No button while minting; Retry only after a mint actually failed.
+      const actionCell = inFlight || p.certificate_status === "Issued"
+        ? ""
+        : mintFailed
           ? `<button class="approve-btn" onclick="approveParticipant('${p.id}', this)">Retry minting</button>`
-          : "";
+          : `<button class="approve-btn" onclick="approveParticipant('${p.id}', this)">Approve</button>`;
 
       return `
         <tr>
@@ -942,16 +950,21 @@ async function requireAuth() {
     return div.innerHTML;
   }
 
+  const mintingInThisTab = new Set();
+
   async function approveParticipant(id, btnEl) {
     btnEl.disabled = true;
     btnEl.textContent = "Approving...";
+    mintingInThisTab.add(String(id));
+    rerenderParticipants();
     try {
       const res = await fetch(`${API}/${id}/approve`, { method: "POST" });
       const result = await res.json();
       if (!res.ok) throw new Error(result.error || "Approval failed");
-      await loadParticipants();
     } catch (err) {
       alert(`Error: ${err.message}`);
+    } finally {
+      mintingInThisTab.delete(String(id));
       await loadParticipants();
     }
   }
