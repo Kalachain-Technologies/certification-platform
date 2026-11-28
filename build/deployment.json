@@ -1,7 +1,7 @@
 {
   "network": "polygon",
-  "address": "0x2359e20fbf647f3b300A30308F55ceA46836670a",
-  "deployer": "0xF9f6419b00ce83C1747C04A25729Cb9B0352C21a",
-  "deployedAt": "2026-08-14T03:49:56.849Z",
+  "address": "0x458Ea3d67eBD80Cb355454497835b07e35bA98F6",
+  "deployer": "0x7A06b10bE1A0d30bE07b23eB88c6159F72F4b641",
+  "deployedAt": "2026-11-28T15:24:30.000Z",
   "abiPath": "build/CertificateSBT.json"
 }

@@ -1106,9 +1106,9 @@
     `;
   }
 
-  async function fetchFromTable(table, txHash) {
+  async function fetchFromTable(table, txHash, column = "tx_hash") {
     const res = await fetch(
-      `${SUPABASE_URL}/rest/v1/${table}?tx_hash=eq.${encodeURIComponent(txHash)}&select=*`,
+      `${SUPABASE_URL}/rest/v1/${table}?${column}=eq.${encodeURIComponent(txHash)}&select=*`,
       {
         headers: {
           apikey: SUPABASE_ANON_KEY,
@@ -1127,12 +1127,21 @@
       return;
     }
     try {
-      const [participantRows, evaluationRows, resourcePersonRows] = await Promise.all([
+      let [participantRows, evaluationRows, resourcePersonRows] = await Promise.all([
         fetchFromTable("participants", txHash),
         fetchFromTable("evaluations", txHash),
         // Tolerate the table not existing yet so older certificates still load.
         fetchFromTable("resource_persons", txHash).catch(() => []),
       ]);
+
+      // Links shared before the contract migration use the original tx hash,
+      // now kept in legacy_tx_hash. Tolerate the column not existing yet.
+      if (!participantRows.length && !evaluationRows.length && !resourcePersonRows.length) {
+        const legacy = (table) => fetchFromTable(table, txHash, "legacy_tx_hash").catch(() => []);
+        [participantRows, evaluationRows, resourcePersonRows] = await Promise.all([
+          legacy("participants"), legacy("evaluations"), legacy("resource_persons"),
+        ]);
+      }
 
       const [row, kind] = resourcePersonRows.length ? [resourcePersonRows[0], "appreciation"]
         : evaluationRows.length ? [evaluationRows[0], "evaluation"]

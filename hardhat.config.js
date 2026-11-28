@@ -29,7 +29,7 @@ module.exports = {
       chainId: 80002,
     },
     polygon: {
-      url: process.env.POLYGON_MAINNET_RPC_URL || "https://polygon-rpc.com",
+      url: process.env.POLYGON_MAINNET_RPC_URL || "https://polygon-bor-rpc.publicnode.com",
       accounts: process.env.DEPLOYER_PRIVATE_KEY ? [process.env.DEPLOYER_PRIVATE_KEY] : [],
       chainId: 137,
     },
