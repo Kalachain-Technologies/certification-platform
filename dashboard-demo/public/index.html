@@ -183,6 +183,15 @@
   body.fine-arts .other-input { margin-top: 0; }
   /* Team section has its own two tabs and hides the Phase 1/2 + Resource Person tabs. */
   .team-tab { display: none; }
+  .fa-tab { display: none; }
+  body.fine-arts .fa-tab { display: inline-block; }
+  .brand-upload { display: flex; flex-direction: column; gap: 8px; }
+  .brand-preview {
+    height: 90px; border: 1px dashed #cbd5e1; border-radius: 8px; background: #fafafa;
+    display: flex; align-items: center; justify-content: center; font-size: 12px; color: #94a3b8;
+  }
+  .brand-preview img { max-width: 100%; max-height: 80px; object-fit: contain; }
+  .brand-upload .link-btn { align-self: flex-start; background: none; border: 0; padding: 0; color: #b91c1c; font-size: 12px; cursor: pointer; }
   body.team .team-tab { display: inline-block; }
   body.team .tab-btn:not(.team-tab) { display: none; }
   .team-preview {
@@ -394,6 +403,7 @@
     <button class="tab-btn" data-tab="tab-list-p2">Participants — Phase 2</button>
     <button class="tab-btn" data-tab="tab-register-rp">Add Resource Person</button>
     <button class="tab-btn" data-tab="tab-list-rp">Resource Persons</button>
+    <button class="tab-btn fa-tab" data-tab="tab-branding">University Branding</button>
     <button class="tab-btn team-tab" data-tab="tab-register-team">Issue Team Certificate</button>
     <button class="tab-btn team-tab" data-tab="tab-list-team">Team Certificates</button>
   </div>
@@ -784,6 +794,48 @@
       </div>
     </div>
 
+    <div class="tab-section" id="tab-branding">
+      <div class="phase-heading">
+        <div>
+          <h2>University Branding</h2>
+          <div class="phase-sub">Logo and signatures shown on every Fine Arts certificate of this university, including ones already issued</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3><span class="dot"></span>Logo &amp; Signatures</h3>
+        <form id="branding-form">
+          <div class="full">
+            <label>Host University / Institution</label>
+            <input type="text" id="brand-hostUniversity" required placeholder="Type exactly as entered on the certificates">
+          </div>
+          <div class="full brand-upload" data-field="logo">
+            <label>University Logo (replaces the lotus icon)</label>
+            <div class="brand-preview">No logo</div>
+            <input type="file" accept="image/png,image/jpeg,image/webp">
+            <button type="button" class="link-btn" hidden>Remove</button>
+          </div>
+          <div class="brand-upload" data-field="signatorySignature">
+            <label>Signature — Authorised Signatory</label>
+            <div class="brand-preview">No signature</div>
+            <input type="file" accept="image/png,image/jpeg,image/webp">
+            <button type="button" class="link-btn" hidden>Remove</button>
+          </div>
+          <div class="brand-upload" data-field="coordinatorSignature">
+            <label>Signature — Exhibition / Programme Coordinator</label>
+            <div class="brand-preview">No signature</div>
+            <input type="file" accept="image/png,image/jpeg,image/webp">
+            <button type="button" class="link-btn" hidden>Remove</button>
+          </div>
+          <div class="full">
+            <button type="submit">Save Branding</button>
+          </div>
+        </form>
+        <div class="error-msg" id="branding-error"></div>
+        <div class="success-msg" id="branding-success" role="status" aria-live="polite"></div>
+      </div>
+    </div>
+
     <div class="tab-section" id="tab-register-team">
       <div class="phase-heading">
         <div>
@@ -937,6 +989,7 @@
     const activeTeamTab = !!document.querySelector(".tab-btn.team-tab.active");
     if (currentCategory === "team" && !activeTeamTab) showTab("tab-register-team");
     if (currentCategory !== "team" && activeTeamTab) showTab("tab-register-p1");
+    if (currentCategory !== "fine_arts" && document.querySelector(".tab-btn.fa-tab.active")) showTab("tab-register-p1");
     document.querySelectorAll(".section-btn").forEach(b =>
       b.classList.toggle("active", b.dataset.category === currentCategory));
     document.querySelectorAll(".fa-required").forEach(input => {
@@ -952,7 +1005,7 @@
   // Keep the host university filled in after a successful submit, since an admin
   // usually issues several Fine Arts certificates for the same university.
   document.querySelectorAll("form").forEach(form => form.addEventListener("reset", () => {
-    const saved = [...form.querySelectorAll(".fa-only input")].map(input => [input, input.value]);
+    const saved = [...form.querySelectorAll(".fa-only input:not([type=file])")].map(input => [input, input.value]);
     setTimeout(() => saved.forEach(([input, value]) => { input.value = value; }));
   }));
 
@@ -1183,6 +1236,106 @@ async function requireAuth() {
 
   loadParticipants();
   setInterval(loadParticipants, 5000);
+
+  // --- Fine Arts university branding (logo + signatures) ---
+  // Images are shrunk in the browser and saved as data URLs, so they need no
+  // file storage and always render in the downloaded JPG.
+  function imageToDataUrl(file, maxW, maxH) {
+    return new Promise((resolve, reject) => {
+      const img = new Image();
+      img.onload = () => {
+        const scale = Math.min(1, maxW / img.width, maxH / img.height);
+        const canvas = document.createElement("canvas");
+        canvas.width = Math.max(1, Math.round(img.width * scale));
+        canvas.height = Math.max(1, Math.round(img.height * scale));
+        canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
+        URL.revokeObjectURL(img.src);
+        // PNG keeps transparent backgrounds; fall back to JPEG if it is too big.
+        let url = canvas.toDataURL("image/png");
+        if (url.length > 600 * 1024) url = canvas.toDataURL("image/jpeg", 0.9);
+        resolve(url);
+      };
+      img.onerror = () => reject(new Error("That file could not be read as an image."));
+      img.src = URL.createObjectURL(file);
+    });
+  }
+
+  const brandingForm = document.getElementById("branding-form");
+  const brandingUploads = [...brandingForm.querySelectorAll(".brand-upload")];
+  const brandingState = {}; // field -> data URL ("" = remove); only changed fields are sent
+
+  function showBrandImage(box, url) {
+    const preview = box.querySelector(".brand-preview");
+    preview.innerHTML = url ? `<img src="${url}" alt="">` : (box.dataset.field === "logo" ? "No logo" : "No signature");
+    box.querySelector(".link-btn").hidden = !url;
+  }
+
+  brandingUploads.forEach(box => {
+    const field = box.dataset.field;
+    const [maxW, maxH] = field === "logo" ? [400, 400] : [600, 240];
+    box.querySelector("input[type=file]").addEventListener("change", async (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      try {
+        brandingState[field] = await imageToDataUrl(file, maxW, maxH);
+        showBrandImage(box, brandingState[field]);
+      } catch (err) {
+        document.getElementById("branding-error").textContent = err.message;
+      }
+    });
+    box.querySelector(".link-btn").addEventListener("click", () => {
+      brandingState[field] = "";
+      box.querySelector("input[type=file]").value = "";
+      showBrandImage(box, "");
+    });
+  });
+
+  async function loadBranding() {
+    const university = document.getElementById("brand-hostUniversity").value.trim();
+    Object.keys(brandingState).forEach(k => delete brandingState[k]);
+    let record = null;
+    if (university) {
+      try {
+        const res = await fetch(`/api/fine-arts-branding?university=${encodeURIComponent(university)}`);
+        if (res.ok) record = await res.json();
+      } catch {}
+    }
+    const columns = { logo: "logo", signatorySignature: "signatory_signature", coordinatorSignature: "coordinator_signature" };
+    brandingUploads.forEach(box => {
+      box.querySelector("input[type=file]").value = "";
+      showBrandImage(box, record?.[columns[box.dataset.field]] || "");
+    });
+  }
+  document.getElementById("brand-hostUniversity").addEventListener("change", loadBranding);
+  // Opening the tab pre-fills the university last used on the Fine Arts forms.
+  document.querySelector('.tab-btn[data-tab="tab-branding"]').addEventListener("click", () => {
+    const input = document.getElementById("brand-hostUniversity");
+    if (!input.value) {
+      input.value = ["hostUniversity", "eval-hostUniversity", "rp-hostUniversity"]
+        .map(id => document.getElementById(id).value.trim()).find(Boolean) || "";
+    }
+    loadBranding();
+  });
+
+  brandingForm.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const errorEl = document.getElementById("branding-error");
+    errorEl.textContent = "";
+    const hostUniversity = document.getElementById("brand-hostUniversity").value.trim();
+    try {
+      const res = await fetch("/api/fine-arts-branding", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ hostUniversity, ...brandingState }),
+      });
+      const result = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(result.error || "Saving branding failed");
+      showSuccess("branding-success", `✓ Branding saved for ${hostUniversity}.`);
+      await loadBranding();
+    } catch (err) {
+      errorEl.textContent = err.message;
+    }
+  });
 
   const EVAL_API = "/api/evaluations";
 

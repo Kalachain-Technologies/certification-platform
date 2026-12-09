@@ -62,7 +62,8 @@ if (API_UPSTREAM) {
   });
 }
 
-app.use(express.json());
+// 3 MB leaves room for the Fine Arts logo/signature images (sent as data URLs).
+app.use(express.json({ limit: "3mb" }));
 app.use(express.static(path.join(__dirname, "public")));
 
 // --- Supabase setup ---
@@ -143,6 +144,47 @@ function sectionFields(body, { artwork = false } = {}) {
 
 // Fine Arts certificates have no Resource Person line, so it is only required for Main.
 const needsResourcePerson = (body) => body.category !== "fine_arts";
+
+// --- Fine Arts branding: university logo + signature images, one record per
+// host university. The certificate page looks it up by host_university.
+const BRANDING_IMAGES = { logo: "logo", signatorySignature: "signatory_signature", coordinatorSignature: "coordinator_signature" };
+const MAX_IMAGE_CHARS = 900 * 1024; // ~650 KB image; the dashboard shrinks uploads well below this
+
+app.get("/api/fine-arts-branding", async (req, res) => {
+  const university = String(req.query.university || "").trim();
+  if (!university) return res.json(null);
+  const { data, error } = await supabase
+    .from("fine_arts_branding")
+    .select("*")
+    .eq("host_university", university)
+    .maybeSingle();
+  if (error) return res.status(500).json({ error: error.message });
+  res.json(data);
+});
+
+// Body: { hostUniversity, logo?, signatorySignature?, coordinatorSignature? }.
+// An image field that is omitted keeps its current value; "" removes it.
+app.post("/api/fine-arts-branding", async (req, res) => {
+  const university = String(req.body.hostUniversity || "").trim();
+  if (!university) return res.status(400).json({ error: "Host University is required" });
+  const record = { host_university: university, updated_at: new Date().toISOString() };
+  for (const [field, column] of Object.entries(BRANDING_IMAGES)) {
+    if (!(field in req.body)) continue;
+    const value = String(req.body[field] || "");
+    if (value && !/^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/.test(value)) {
+      return res.status(400).json({ error: `${field} must be a PNG, JPG or WebP image` });
+    }
+    if (value.length > MAX_IMAGE_CHARS) return res.status(400).json({ error: `${field} image is too large` });
+    record[column] = value || null;
+  }
+  const { data, error } = await supabase
+    .from("fine_arts_branding")
+    .upsert(record, { onConflict: "host_university" })
+    .select()
+    .single();
+  if (error) return res.status(500).json({ error: error.message });
+  res.json(data);
+});
 
 // --- API routes ---
 
