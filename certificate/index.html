@@ -374,7 +374,7 @@
     color: var(--fa-maroon); font-size: 28px; line-height: 1.15; font-weight: 700;
     letter-spacing: 2px; text-transform: uppercase; margin: 0 auto 6px; max-width: 560px;
   }
-  .fa-evaluation .fa-title { font-size: 31px; letter-spacing: 1.5px; max-width: none; }
+  .fa-evaluation .fa-title { font-size: 26px; letter-spacing: 1.5px; max-width: none; }
   .fa-kicker {
     color: var(--fa-gold); font-family: Arial, sans-serif; font-weight: 700; font-size: 14px;
     letter-spacing: 6px; text-transform: uppercase; margin: 0 0 6px;
@@ -498,7 +498,7 @@
     .fa-uni-city { font-size: 12px; }
     img.fa-uni-logo { height: 46px; max-width: 80px; }
     .fa-title { font-size: 20px; letter-spacing: 1px; }
-    .fa-evaluation .fa-title { font-size: 22px; letter-spacing: 1px; }
+    .fa-evaluation .fa-title { font-size: 19px; letter-spacing: 1px; }
     .fa-kicker { font-size: 11px; letter-spacing: 3.5px; }
     .fa-event-italic, .fa-statement { font-size: 15px; }
     .fa-name { font-size: 26px; }
@@ -837,6 +837,25 @@
     return `<div class="fa-sign-img">${src ? `<img src="${src}" alt="Signature">` : ""}</div>`;
   }
 
+  function faSignatures(row, branding, coordinatorTitle, showConvenerName) {
+    return `
+    <div class="fa-signatures">
+        <div class="fa-sign">
+            ${faSignature(branding?.signatory_signature)}
+            <div class="fa-sign-line"></div>
+            <div class="fa-sign-role">(Authorised Signatory)</div>
+            <div class="fa-sign-name">${escapeHtml(row.host_university)}</div>
+        </div>
+        <div class="fa-sign-divider"></div>
+        <div class="fa-sign">
+            ${faSignature(branding?.coordinator_signature)}
+            <div class="fa-sign-line"></div>
+            ${showConvenerName && row.convener_name ? `<div class="fa-sign-name">${escapeHtml(row.convener_name)}</div>` : ""}
+            <div class="fa-sign-role">(${escapeHtml(coordinatorTitle)})</div>
+        </div>
+    </div>`;
+  }
+
   function renderFineArtsCertificate(row, kind, branding) {
     const root = document.getElementById("certificate-root");
     root.className = `certificate-container fa-cert fa-${kind}`;
@@ -885,6 +904,7 @@
           ${row.comments ? `<blockquote class="fa-quote">&ldquo;${escapeHtml(row.comments)}&rdquo;</blockquote>` : ""}
       </div>
 
+      ${faSignatures(row, branding, row.convener_title || "Exhibition Coordinator", true)}
       ${faFooter(row, kind)}`;
       return;
     }
@@ -920,21 +940,7 @@
         <audio class="audio-player fa-audio" controls preload="none" src="${escapeHtml(audioUrl)}"></audio>${audioQr(audioUrl)}
     </div>` : ""}
 
-    <div class="fa-signatures">
-        <div class="fa-sign">
-            ${faSignature(branding?.signatory_signature)}
-            <div class="fa-sign-line"></div>
-            <div class="fa-sign-role">(Authorised Signatory)</div>
-            <div class="fa-sign-name">${escapeHtml(row.host_university)}</div>
-        </div>
-        <div class="fa-sign-divider"></div>
-        <div class="fa-sign">
-            ${faSignature(branding?.coordinator_signature)}
-            <div class="fa-sign-line"></div>
-            ${!isAppreciation && row.convener_name ? `<div class="fa-sign-name">${escapeHtml(row.convener_name)}</div>` : ""}
-            <div class="fa-sign-role">(${escapeHtml(coordinatorTitle)})</div>
-        </div>
-    </div>
+    ${faSignatures(row, branding, coordinatorTitle, !isAppreciation)}
 
     ${faOrnament()}
     ${faFooter(row, kind)}`;
