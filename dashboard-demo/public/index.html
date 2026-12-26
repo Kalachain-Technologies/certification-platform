@@ -201,6 +201,10 @@
   .brand-upload .link-btn { align-self: flex-start; background: none; border: 0; padding: 0; color: #b91c1c; font-size: 12px; cursor: pointer; }
   body.team .team-tab { display: inline-block; }
   body.team .tab-btn:not(.team-tab) { display: none; }
+  /* Prizes section: Institution Branding + its own Add Participant / Certificates tabs. */
+  .prize-tab { display: none; }
+  body.prizes .prize-tab, body.prizes .fa-tab { display: inline-block; }
+  body.prizes .tab-btn:not(.prize-tab):not(.fa-tab) { display: none; }
   .team-preview {
     font-size: 13px; line-height: 1.55; color: var(--navy-900); background: var(--gold-100);
     border-radius: 7px; padding: 10px 12px; margin-top: 8px;
@@ -412,6 +416,8 @@
     <button class="tab-btn" data-tab="tab-register-rp">Add Resource Person</button>
     <button class="tab-btn" data-tab="tab-list-rp">Resource Persons</button>
     <button class="tab-btn fa-tab" data-tab="tab-branding"><span class="fa-arts-word">University</span><span class="prizes-word">Institution</span> Branding</button>
+    <button class="tab-btn prize-tab" data-tab="tab-register-prize">Add Participant</button>
+    <button class="tab-btn prize-tab" data-tab="tab-list-prize">Prize Certificates</button>
     <button class="tab-btn team-tab" data-tab="tab-register-team">Issue Team Certificate</button>
     <button class="tab-btn team-tab" data-tab="tab-list-team">Team Certificates</button>
   </div>
@@ -844,6 +850,95 @@
       </div>
     </div>
 
+    <div class="tab-section" id="tab-register-prize">
+      <div class="phase-heading">
+        <div>
+          <h2>Prize Certificates</h2>
+          <div class="phase-sub">Issue a First, Second, Third Prize or Participation certificate with a voice note, minted immediately</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3><span class="dot"></span>Add Participant</h3>
+        <form id="prize-form">
+          <div class="full keep-on-reset">
+            <label>Host University / College</label>
+            <input type="text" id="prize-hostUniversity" required placeholder="Shown at the top of the certificate">
+          </div>
+          <div class="keep-on-reset">
+            <label>Venue / City (optional)</label>
+            <input type="text" id="prize-venue" placeholder="e.g. Hyderabad">
+          </div>
+          <div class="keep-on-reset">
+            <label>Event Name</label>
+            <input type="text" id="prize-eventName" required placeholder="e.g. National Level Painting Competition">
+          </div>
+          <div>
+            <label>Full Name</label>
+            <input type="text" id="prize-name" required>
+          </div>
+          <div>
+            <label>Email</label>
+            <input type="email" id="prize-email" required>
+          </div>
+          <div class="keep-on-reset">
+            <label>Event Date</label>
+            <input type="date" id="prize-eventDate">
+          </div>
+          <div class="keep-on-reset">
+            <label>Event End Date (optional)</label>
+            <input type="date" id="prize-eventEndDate">
+          </div>
+          <div class="full">
+            <label>Prize</label>
+            <select id="prize-prize" required>
+              <option value="" disabled selected>Select prize</option>
+              <option value="first">First Prize</option>
+              <option value="second">Second Prize</option>
+              <option value="third">Third Prize</option>
+              <option value="participation">Participation</option>
+            </select>
+          </div>
+          <div class="full">
+            <label>Voice Note URL (IPFS/Pinata link)</label>
+            <input type="text" id="prize-audioUrl" placeholder="Filled in when you choose a prize">
+          </div>
+          <div class="full">
+            <button type="submit">Issue Prize Certificate</button>
+          </div>
+        </form>
+        <div class="error-msg" id="prize-error"></div>
+        <div class="success-msg" id="prize-success" role="status" aria-live="polite"></div>
+      </div>
+    </div>
+
+    <div class="tab-section" id="tab-list-prize">
+      <div class="phase-heading">
+        <div>
+          <h2>Prize Certificates</h2>
+          <div class="phase-sub">View and download issued prize certificates</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3><span class="dot"></span>Issued Prize Certificates</h3>
+        <table>
+          <thead>
+            <tr>
+              <th>Name</th>
+              <th>Event</th>
+              <th>Prize</th>
+              <th>Certificate</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody id="prize-body">
+            <tr><td colspan="5" class="empty-state">Loading...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
     <div class="tab-section" id="tab-register-team">
       <div class="phase-heading">
         <div>
@@ -964,8 +1059,7 @@
   let currentCategory = "main";
   const sectionRerenderers = [];
   // Fine Arts and Prizes are both host-institution branded and share the same forms.
-  const HOSTED_SECTIONS = ["fine_arts", "prizes"];
-  const isHostedSection = () => HOSTED_SECTIONS.includes(currentCategory);
+  const isHostedSection = () => currentCategory === "fine_arts";
 
   function inCurrentSection(row) {
     return (row.category || "main") === currentCategory;
@@ -975,13 +1069,12 @@
   function sectionPayload(prefix) {
     if (!isHostedSection()) return {};
     const value = id => (document.getElementById(`${prefix}${id}`)?.value || "").trim();
-    const fineArts = currentCategory === "fine_arts"; // art fields are hidden in Prizes
     return {
-      category: currentCategory,
+      category: "fine_arts",
       hostUniversity: value("hostUniversity"),
       venue: value("venue"),
-      artDisciplines: fineArts ? value("artDisciplines") : "",
-      artworkCategory: fineArts ? value("artworkCategory") : "",
+      artDisciplines: value("artDisciplines"),
+      artworkCategory: value("artworkCategory"),
       // Resource Person / Theme / Collaborating fields are hidden in Fine Arts.
       workshopBy: "",
       theme: "",
@@ -1002,7 +1095,12 @@
     const activeTeamTab = !!document.querySelector(".tab-btn.team-tab.active");
     if (currentCategory === "team" && !activeTeamTab) showTab("tab-register-team");
     if (currentCategory !== "team" && activeTeamTab) showTab("tab-register-p1");
-    if (!isHostedSection() && document.querySelector(".tab-btn.fa-tab.active")) showTab("tab-register-p1");
+    // Prizes has its own tabs plus Institution Branding.
+    const activePrizeTab = !!document.querySelector(".tab-btn.prize-tab.active");
+    const activeBrandTab = !!document.querySelector(".tab-btn.fa-tab.active");
+    if (currentCategory === "prizes" && !activePrizeTab && !activeBrandTab) showTab("tab-register-prize");
+    if (currentCategory !== "prizes" && activePrizeTab) showTab("tab-register-p1");
+    if (!["fine_arts", "prizes"].includes(currentCategory) && document.querySelector(".tab-btn.fa-tab.active")) showTab("tab-register-p1");
     document.querySelectorAll(".section-btn").forEach(b =>
       b.classList.toggle("active", b.dataset.category === currentCategory));
     document.querySelectorAll(".fa-required").forEach(input => {
@@ -1018,7 +1116,7 @@
   // Keep the host university filled in after a successful submit, since an admin
   // usually issues several Fine Arts certificates for the same university.
   document.querySelectorAll("form").forEach(form => form.addEventListener("reset", () => {
-    const saved = [...form.querySelectorAll(".fa-only input:not([type=file])")].map(input => [input, input.value]);
+    const saved = [...form.querySelectorAll(".fa-only input:not([type=file]), .keep-on-reset input")].map(input => [input, input.value]);
     setTimeout(() => saved.forEach(([input, value]) => { input.value = value; }));
   }));
 
@@ -1324,7 +1422,8 @@ async function requireAuth() {
   document.querySelector('.tab-btn[data-tab="tab-branding"]').addEventListener("click", () => {
     const input = document.getElementById("brand-hostUniversity");
     if (!input.value) {
-      input.value = ["hostUniversity", "eval-hostUniversity", "rp-hostUniversity"]
+      const ids = currentCategory === "prizes" ? ["prize-hostUniversity"] : ["hostUniversity", "eval-hostUniversity", "rp-hostUniversity"];
+      input.value = ids
         .map(id => document.getElementById(id).value.trim()).find(Boolean) || "";
     }
     loadBranding();
@@ -1732,6 +1831,145 @@ async function requireAuth() {
 
   loadTeam();
   setInterval(loadTeam, 5000);
+
+  // --- Prizes section (First / Second / Third Prize, Participation) ---
+  const PRIZE_API = "/api/prize-certificates";
+  const PRIZE_TITLES = { first: "First Prize", second: "Second Prize", third: "Third Prize", participation: "Participation" };
+  // Standard voice note for each prize. Choosing a prize fills the Voice Note
+  // URL, unless the admin has typed a different link of their own.
+  const PRIZE_AUDIO = {
+    first: "https://bronze-adequate-manatee-135.mypinata.cloud/ipfs/bafkreieurkpt5uisywik7rwjcqktezyerl2m6qijlirmqypsb5iwhm53cy",
+    second: "https://bronze-adequate-manatee-135.mypinata.cloud/ipfs/bafkreibxuoblrxkcv6alb56q7su63jmnohx4wb2j3jmpjfax6vmkft6gnq",
+    third: "https://bronze-adequate-manatee-135.mypinata.cloud/ipfs/bafkreihm2gpvzd26fbyralrko5k5oko23ecsrnuz5mnla3jlnvdttjzwx4",
+    participation: "https://bronze-adequate-manatee-135.mypinata.cloud/ipfs/bafkreigyk3jaxeisowiqnakkdl7msapenmxsadl4rhv7cslmr3nb6hab6e",
+  };
+  const prizeEl = id => document.getElementById(`prize-${id}`);
+  prizeEl("prize").addEventListener("change", (e) => {
+    const audio = prizeEl("audioUrl");
+    const current = audio.value.trim();
+    if ((current === "" || Object.values(PRIZE_AUDIO).includes(current)) && PRIZE_AUDIO[e.target.value]) {
+      audio.value = PRIZE_AUDIO[e.target.value];
+    }
+  });
+
+  const mintingPrizeInThisTab = new Set();
+  let allPrizes = null;
+  async function loadPrizes() {
+    const res = await fetch(PRIZE_API);
+    const data = await res.json();
+    if (!res.ok) {
+      document.getElementById("prize-body").innerHTML =
+        `<tr><td colspan="5"><div class="empty-state">${escapeHtml(data.error || "Could not load prize certificates")}</div></td></tr>`;
+      return;
+    }
+    allPrizes = data;
+    renderPrizeTable();
+  }
+
+  function renderPrizeTable() {
+    const body = document.getElementById("prize-body");
+    if (!allPrizes.length) {
+      body.innerHTML = `<tr><td colspan="5"><div class="empty-state"><div class="hex-lg"></div>No prize certificates yet — add a participant first.</div></td></tr>`;
+      return;
+    }
+    body.innerHTML = allPrizes.map(r => {
+      const issued = r.certificate_status === "Issued";
+      const inFlight = !issued && (r.minting || mintingPrizeInThisTab.has(String(r.id)));
+      let certCell;
+      if (issued) {
+        const certUrl = `https://certificate.kalachain.in/certificate/?id=${r.tx_hash}`;
+        certCell = `
+          <div class="cert-cell-stack">
+            <span class="seal-badge issued"><span class="hex"></span>Issued</span>
+            <a class="cert-link" href="${certUrl}" target="_blank">View Certificate →</a>
+            <a class="cert-link" href="${certUrl}&download=1" target="_blank">Download JPG →</a>
+            <a class="cert-link" href="${escapeHtml(r.verification_link || "")}" target="_blank" style="color: var(--muted);">View Transaction →</a>
+            <span class="tx-hash">${escapeHtml(r.tx_hash)}</span>
+          </div>`;
+      } else if (inFlight) {
+        certCell = `<span class="seal-badge minting"><span class="hex"></span>Minting…</span>`;
+      } else {
+        certCell = `<span class="seal-badge failed"><span class="hex"></span>Mint failed</span>`;
+      }
+      const action = !issued && !inFlight
+        ? `<button class="approve-btn" onclick="retryPrizeMint('${escapeHtml(String(r.id))}', this)">Retry minting</button>`
+        : "";
+      return `
+        <tr>
+          <td data-label="Name" class="name-cell">${escapeHtml(r.name)}<span class="sub">${escapeHtml(r.host_university)}</span></td>
+          <td data-label="Event">${escapeHtml(r.event_name)}</td>
+          <td data-label="Prize">${escapeHtml(PRIZE_TITLES[r.prize] || r.prize)}</td>
+          <td data-label="Certificate">${certCell}</td>
+          <td data-label="">${action}</td>
+        </tr>`;
+    }).join("");
+  }
+
+  async function retryPrizeMint(id, btnEl) {
+    btnEl.disabled = true;
+    mintingPrizeInThisTab.add(String(id));
+    renderPrizeTable();
+    try {
+      const res = await fetch(`${PRIZE_API}/${id}/mint`, { method: "POST" });
+      const result = await res.json();
+      if (!res.ok) throw new Error(result.error || "Minting failed");
+    } catch (err) {
+      alert(`Error: ${err.message}`);
+    } finally {
+      mintingPrizeInThisTab.delete(String(id));
+      await loadPrizes();
+    }
+  }
+  window.retryPrizeMint = retryPrizeMint;
+
+  document.getElementById("prize-form").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const errorEl = document.getElementById("prize-error");
+    errorEl.textContent = "";
+    showSuccess("prize-success", "");
+
+    const eventDate = prizeEl("eventDate").value;
+    const eventEndDate = prizeEl("eventEndDate").value;
+    if (eventDate && eventEndDate && eventEndDate < eventDate) {
+      errorEl.textContent = "Event End Date cannot be before Event Date.";
+      return;
+    }
+    const payload = {
+      hostUniversity: prizeEl("hostUniversity").value,
+      venue: prizeEl("venue").value,
+      eventName: prizeEl("eventName").value,
+      name: prizeEl("name").value,
+      email: prizeEl("email").value,
+      eventDate,
+      eventEndDate,
+      prize: prizeEl("prize").value,
+      audioFeedbackUrl: prizeEl("audioUrl").value,
+    };
+
+    const submitBtn = e.target.querySelector('button[type="submit"]');
+    submitBtn.disabled = true;
+    submitBtn.textContent = "Issuing & Minting...";
+    try {
+      const res = await fetch(PRIZE_API, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      });
+      const result = await res.json();
+      if (!res.ok) throw new Error(result.error || "Failed to issue prize certificate");
+      showSuccess("prize-success", `✓ ${PRIZE_TITLES[payload.prize]} certificate issued for ${payload.name}.`);
+      e.target.reset();
+    } catch (err) {
+      errorEl.textContent = err.message;
+    } finally {
+      submitBtn.disabled = false;
+      submitBtn.textContent = "Issue Prize Certificate";
+      await loadPrizes();
+    }
+  });
+
+  loadPrizes();
+  setInterval(loadPrizes, 5000);
   })();
 </script>
 </body>

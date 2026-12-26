@@ -750,11 +750,12 @@
   // Portrait design branded with the host university; Kalachain appears only
   // in the footer as the blockchain provider. The "Scan to Verify" QR code is
   // added to the downloaded JPG only.
-  // Prizes certificates share this design: the host institution at the top,
-  // "Powered by KalaChain" under it, and Kalachain's founder signing as issuer.
   function isFineArts(row) {
-    return ["fine_arts", "prizes"].includes(row.category) && !!row.host_university;
+    return row.category === "fine_arts" && !!row.host_university;
   }
+  // Prize certificates (prize_certificates table, given category "prizes" on load)
+  // share this design: the host institution at the top, "Powered by KalaChain"
+  // under it, and Kalachain's founder signing as issuer.
   const isPrizes = (row) => row.category === "prizes";
 
   const FA_PALETTE_ICON = `<svg class="fa-icon" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -786,7 +787,7 @@
   // Readable certificate number derived from the on-chain token id, e.g. FA-PART-2026-0012.
   function faCertificateId(row, kind) {
     const prefix = isPrizes(row)
-      ? { participation: "PZ-PART", evaluation: "PZ-EVAL", appreciation: "PZ-APP" }[kind]
+      ? (row.prize === "participation" ? "PZ-PART" : "PZ-PRIZE")
       : { participation: "FA-PART", evaluation: "FA-EXH", appreciation: "FA-APP" }[kind];
     const year = row.created_at ? new Date(row.created_at).getFullYear() : new Date().getFullYear();
     return `${prefix}-${year}-${String(row.token_id ?? "").padStart(4, "0")}`;
@@ -914,7 +915,7 @@
       <p class="fa-statement">Awarded to</p>
       <div class="fa-name">${escapeHtml(row.participant_name || "")}</div>
       <div class="fa-name-rule"></div>
-      <p class="fa-statement">for outstanding ${isPrizes(row) ? "performance" : "artistic presentation"} and merit in the</p>
+      <p class="fa-statement">for outstanding artistic presentation and merit in the</p>
       <p class="fa-event">${escapeHtml(row.event_name || "")}</p>
       ${faDisciplines(row)}
 
@@ -981,6 +982,44 @@
 
     ${faOrnament()}
     ${faFooter(row, kind)}`;
+  }
+
+  const PRIZE_TITLES = { first: "First Prize", second: "Second Prize", third: "Third Prize", participation: "Participation" };
+
+  function renderPrizeCertificate(row, branding) {
+    const root = document.getElementById("certificate-root");
+    const isParticipation = !PRIZE_TITLES[row.prize] || row.prize === "participation";
+    root.className = `certificate-container fa-cert fa-prize`;
+    const dateText = formatEventDates(row.event_date, row.event_end_date) || faDate(row.created_at);
+    const audioUrl = /^https?:\/\//i.test(row.audio_feedback_url || "") ? row.audio_feedback_url : "";
+
+    root.innerHTML = `
+    ${faHeader(row, branding)}
+    <h1 class="fa-title">Certificate of ${isParticipation ? "Participation" : "Achievement"}</h1>
+    ${isParticipation ? "" : `<p class="fa-kicker">${escapeHtml(PRIZE_TITLES[row.prize])}</p>`}
+    ${faOrnament()}
+
+    <p class="fa-statement">This certificate is proudly presented to</p>
+    <div class="fa-name">${escapeHtml(row.name || "")}</div>
+    <div class="fa-name-rule wide"></div>
+    <p class="fa-statement">${isParticipation ? "for participating in the" : `for securing the <strong>${escapeHtml(PRIZE_TITLES[row.prize])}</strong> in the`}</p>
+    <p class="fa-event">${escapeHtml(row.event_name || "")}</p>
+
+    <div class="fa-date-venue">
+        <div><span class="fa-meta-label">Date</span><span class="fa-meta-value">${escapeHtml(dateText)}</span></div>
+        ${row.venue ? `<div><span class="fa-meta-label">Venue</span><span class="fa-meta-value">${escapeHtml(row.venue)}</span></div>` : ""}
+    </div>
+
+    ${audioUrl ? `<div class="fa-section-title"><span></span><b>Voice Note</b><span></span></div>
+    <p class="fa-section-sub">(On-Chain Record)</p>
+    <div class="fa-feedback fa-audio-only">
+        <audio class="audio-player fa-audio" controls preload="none" src="${escapeHtml(audioUrl)}"></audio>${audioQr(audioUrl)}
+    </div>` : ""}
+
+    ${faSignatures(row, branding)}
+
+    ${faOrnament()}
+    ${faFooter(row, "prize")}`;
   }
 
   // Every certificate QR points at the official domain (never localhost or a
@@ -1400,24 +1439,26 @@
       return;
     }
     try {
-      let [participantRows, evaluationRows, resourcePersonRows, teamRows] = await Promise.all([
+      let [participantRows, evaluationRows, resourcePersonRows, teamRows, prizeRows] = await Promise.all([
         fetchFromTable("participants", txHash),
         fetchFromTable("evaluations", txHash),
         // Tolerate these tables not existing yet so older certificates still load.
         fetchFromTable("resource_persons", txHash).catch(() => []),
         fetchFromTable("team_certificates", txHash).catch(() => []),
+        fetchFromTable("prize_certificates", txHash).catch(() => []),
       ]);
 
       // Links shared before the contract migration use the original tx hash,
       // now kept in legacy_tx_hash. Tolerate the column not existing yet.
-      if (!participantRows.length && !evaluationRows.length && !resourcePersonRows.length && !teamRows.length) {
+      if (!participantRows.length && !evaluationRows.length && !resourcePersonRows.length && !teamRows.length && !prizeRows.length) {
         const legacy = (table) => fetchFromTable(table, txHash, "legacy_tx_hash").catch(() => []);
         [participantRows, evaluationRows, resourcePersonRows] = await Promise.all([
           legacy("participants"), legacy("evaluations"), legacy("resource_persons"),
         ]);
       }
 
-      const [row, kind] = teamRows.length ? [teamRows[0], "team"]
+      const [row, kind] = prizeRows.length ? [{ ...prizeRows[0], category: "prizes" }, "prize"]
+        : teamRows.length ? [teamRows[0], "team"]
         : resourcePersonRows.length ? [resourcePersonRows[0], "appreciation"]
         : evaluationRows.length ? [evaluationRows[0], "evaluation"]
         : participantRows.length ? [participantRows[0], "participation"]
@@ -1425,6 +1466,9 @@
 
       if (kind === "team") {
         renderTeamCertificate(row);
+      } else if (kind === "prize") {
+        const branding = (await fetchFromTable("fine_arts_branding", row.host_university, "host_university").catch(() => []))[0];
+        renderPrizeCertificate(row, branding);
       } else if (row && isFineArts(row)) {
         // Logo + signatures for this university; the certificate still renders without them.
         const branding = row.host_university

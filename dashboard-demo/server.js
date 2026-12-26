@@ -123,32 +123,27 @@ function buildVerificationLink(txHash) {
 // --- Sections ---
 // "main" certificates are Kalachain-branded. "fine_arts" certificates show the
 // host university at the top and Kalachain only as "Powered by" at the bottom.
-// "prizes" certificates use the same host-institution fields (without the art
-// fields) and are issued by Kalachain's founder alongside the institution.
 // Main records omit these columns entirely so the table defaults apply.
 // Only the evaluations table has artwork_category, so only evaluations pass
 // { artwork: true }; sending it for participants/resource persons fails the insert.
-const HOSTED_SECTIONS = ["fine_arts", "prizes"];
-const SECTION_NAMES = { fine_arts: "Fine Arts", prizes: "Prizes" };
 function sectionFields(body, { artwork = false } = {}) {
-  if (!HOSTED_SECTIONS.includes(body.category)) return { fields: {} };
+  if (body.category !== "fine_arts") return { fields: {} };
   const text = (v) => String(v || "").trim() || null;
-  const fineArts = body.category === "fine_arts";
   const hostUniversity = text(body.hostUniversity);
-  if (!hostUniversity) return { error: `Host University is required for ${SECTION_NAMES[body.category]} certificates` };
+  if (!hostUniversity) return { error: "Host University is required for Fine Arts certificates" };
   return {
     fields: {
-      category: body.category,
+      category: "fine_arts",
       host_university: hostUniversity,
       venue: text(body.venue),
-      art_disciplines: fineArts ? text(body.artDisciplines) : null,
-      ...(artwork ? { artwork_category: fineArts ? text(body.artworkCategory) : null } : {}),
+      art_disciplines: text(body.artDisciplines),
+      ...(artwork ? { artwork_category: text(body.artworkCategory) } : {}),
     },
   };
 }
 
-// Fine Arts / Prizes certificates have no Resource Person line, so it is only required for Main.
-const needsResourcePerson = (body) => !HOSTED_SECTIONS.includes(body.category);
+// Fine Arts certificates have no Resource Person line, so it is only required for Main.
+const needsResourcePerson = (body) => body.category !== "fine_arts";
 
 // --- Fine Arts branding: university logo + signature images, one record per
 // host university. The certificate page looks it up by host_university.
@@ -657,6 +652,129 @@ app.post("/api/team-certificates/:id/mint", async (req, res) => {
       res.json({ success: true, teamCertificate: await mintTeamCertificate(record) });
     } catch (mintErr) {
       console.error("Team certificate minting failed:", mintErr.message);
+      res.status(500).json({ error: `Minting failed: ${mintErr.message}` });
+    }
+  });
+});
+
+// --- Prizes routes (First / Second / Third Prize, Participation) ---
+// Hosted by a university/college (its logo and signature come from the shared
+// fine_arts_branding table) and issued by Kalachain. Saved and minted in one
+// action like team certificates; a failed mint can be retried.
+
+const PRIZES = ["first", "second", "third", "participation"];
+const PRIZE_TITLES = { first: "First Prize", second: "Second Prize", third: "Third Prize", participation: "Participation" };
+const mintingPrizes = new Set();
+
+app.get("/api/prize-certificates", async (req, res) => {
+  const { data, error } = await supabase
+    .from("prize_certificates")
+    .select("*")
+    .order("created_at", { ascending: false });
+  if (error) return res.status(500).json({ error: error.message });
+  res.json(data.map((r) => ({ ...r, minting: mintingPrizes.has(String(r.id)) })));
+});
+
+async function withPrizeMintLock(id, res, fn) {
+  const key = String(id);
+  if (mintingPrizes.has(key)) {
+    return res.status(409).json({ error: "This certificate is already being minted. Please wait a moment." });
+  }
+  mintingPrizes.add(key);
+  try {
+    await fn();
+  } finally {
+    mintingPrizes.delete(key);
+  }
+}
+
+async function mintPrizeCertificate(record) {
+  const contractInstance = getContract();
+  const tx = await contractInstance.issueCertificate(
+    getPlatformWalletAddress(),
+    0, // CertKind.PARTICIPATION (the contract has no separate prize kind)
+    record.name,
+    `${PRIZE_TITLES[record.prize] || "Participation"}: ${record.event_name}`,
+    ""
+  );
+  const receipt = await tx.wait();
+  const event = receipt.logs
+    .map((log) => { try { return contractInstance.interface.parseLog(log); } catch { return null; } })
+    .find((e) => e && e.name === "CertificateIssued");
+  const { data, error } = await supabase
+    .from("prize_certificates")
+    .update({
+      certificate_status: "Issued",
+      token_id: event ? event.args.tokenId.toString() : null,
+      tx_hash: tx.hash,
+      verification_link: buildVerificationLink(tx.hash),
+    })
+    .eq("id", record.id)
+    .select();
+  if (error) throw new Error(`Minted (tx ${tx.hash}) but saving the result failed: ${error.message}`);
+  return data[0];
+}
+
+app.post("/api/prize-certificates", async (req, res) => {
+  const { hostUniversity, venue, eventName, name, email, eventDate, eventEndDate, prize, audioFeedbackUrl } = req.body;
+  const text = (v) => String(v ?? "").trim();
+  if (!text(hostUniversity) || !text(eventName) || !text(name) || !text(email)) {
+    return res.status(400).json({ error: "Host University, event name, name, and email are required" });
+  }
+  if (!PRIZES.includes(prize)) {
+    return res.status(400).json({ error: "Prize must be First, Second, Third, or Participation" });
+  }
+  if (eventDate && eventEndDate && eventEndDate < eventDate) {
+    return res.status(400).json({ error: "Event end date cannot be before the start date" });
+  }
+  const audio = text(audioFeedbackUrl);
+  if (audio && !/^https?:\/\//i.test(audio)) {
+    return res.status(400).json({ error: "Voice Note URL must start with http:// or https://" });
+  }
+
+  const { data: inserted, error: insertErr } = await supabase
+    .from("prize_certificates")
+    .insert([{
+      host_university: text(hostUniversity),
+      venue: text(venue) || null,
+      event_name: text(eventName),
+      name: text(name),
+      email: text(email),
+      event_date: eventDate || null,
+      event_end_date: eventEndDate || null,
+      prize,
+      audio_feedback_url: audio,
+      wallet_address: getPlatformWalletAddress(),
+    }])
+    .select();
+  if (insertErr) return res.status(500).json({ error: insertErr.message });
+  const record = inserted[0];
+
+  await withPrizeMintLock(record.id, res, async () => {
+    try {
+      res.json({ success: true, prizeCertificate: await mintPrizeCertificate(record) });
+    } catch (mintErr) {
+      console.error("Prize certificate minting failed:", mintErr.message);
+      res.status(500).json({ error: `Saved, but minting failed: ${mintErr.message}` });
+    }
+  });
+});
+
+app.post("/api/prize-certificates/:id/mint", async (req, res) => {
+  await withPrizeMintLock(req.params.id, res, async () => {
+    const { data: record, error } = await supabase
+      .from("prize_certificates")
+      .select("*")
+      .eq("id", req.params.id)
+      .single();
+    if (error) return res.status(500).json({ error: error.message });
+    if (record.certificate_status === "Issued") {
+      return res.status(409).json({ error: "This certificate has already been issued." });
+    }
+    try {
+      res.json({ success: true, prizeCertificate: await mintPrizeCertificate(record) });
+    } catch (mintErr) {
+      console.error("Prize certificate minting failed:", mintErr.message);
       res.status(500).json({ error: `Minting failed: ${mintErr.message}` });
     }
   });
