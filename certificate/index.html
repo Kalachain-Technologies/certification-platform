@@ -369,6 +369,16 @@
   .fa-uni-text { text-align: center; }
   .fa-uni-name { color: var(--fa-maroon); font-size: 28px; font-weight: 700; line-height: 1.15; }
   .fa-uni-city { color: var(--fa-navy); font-size: 15px; margin-top: 3px; }
+  .fa-powered {
+    font-family: Arial, sans-serif; font-size: 11px; letter-spacing: 1.5px; text-transform: uppercase;
+    color: var(--fa-ink); margin-top: 5px;
+  }
+  .fa-powered strong { color: var(--fa-maroon); letter-spacing: 1px; }
+  .fa-sign-label {
+    font-family: Arial, sans-serif; font-size: 10.5px; font-weight: 700; letter-spacing: 1.2px;
+    text-transform: uppercase; color: var(--fa-gold); margin-bottom: 2px;
+  }
+  .fa-sign-org { font-size: 12px; color: var(--fa-ink); }
 
   .fa-title {
     color: var(--fa-maroon); font-size: 28px; line-height: 1.15; font-weight: 700;
@@ -740,9 +750,12 @@
   // Portrait design branded with the host university; Kalachain appears only
   // in the footer as the blockchain provider. The "Scan to Verify" QR code is
   // added to the downloaded JPG only.
+  // Prizes certificates share this design: the host institution at the top,
+  // "Powered by KalaChain" under it, and Kalachain's founder signing as issuer.
   function isFineArts(row) {
-    return row.category === "fine_arts" && !!row.host_university;
+    return ["fine_arts", "prizes"].includes(row.category) && !!row.host_university;
   }
+  const isPrizes = (row) => row.category === "prizes";
 
   const FA_PALETTE_ICON = `<svg class="fa-icon" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
       <path d="M23 6C12.5 6 5 13.6 5 23.2 5 32.6 12.8 40 22.2 40c2.9 0 3.9-2 2.9-4.3-1-2.4.6-4.5 3.1-4.5h4.6c5.2 0 8.7-3.6 8.7-8.6C41.5 13 33.4 6 23 6z"/>
@@ -772,7 +785,9 @@
 
   // Readable certificate number derived from the on-chain token id, e.g. FA-PART-2026-0012.
   function faCertificateId(row, kind) {
-    const prefix = { participation: "FA-PART", evaluation: "FA-EXH", appreciation: "FA-APP" }[kind];
+    const prefix = isPrizes(row)
+      ? { participation: "PZ-PART", evaluation: "PZ-EVAL", appreciation: "PZ-APP" }[kind]
+      : { participation: "FA-PART", evaluation: "FA-EXH", appreciation: "FA-APP" }[kind];
     const year = row.created_at ? new Date(row.created_at).getFullYear() : new Date().getFullYear();
     return `${prefix}-${year}-${String(row.token_id ?? "").padStart(4, "0")}`;
   }
@@ -799,6 +814,7 @@
         <div class="fa-uni-text">
             <div class="fa-uni-name">${escapeHtml(row.host_university)}</div>
             ${row.venue ? `<div class="fa-uni-city">${escapeHtml(row.venue)}</div>` : ""}
+            ${isPrizes(row) ? `<div class="fa-powered">Powered by <strong>KalaChain</strong></div>` : ""}
         </div>
     </div>`;
   }
@@ -838,6 +854,27 @@
   }
 
   function faSignatures(row, branding, coordinatorTitle, showConvenerName) {
+    if (isPrizes(row)) {
+      // Institution's authorised signatory, and Kalachain's founder as issuer.
+      return `
+    <div class="fa-signatures">
+        <div class="fa-sign">
+            ${faSignature(branding?.signatory_signature)}
+            <div class="fa-sign-line"></div>
+            <div class="fa-sign-role">(Authorised Signatory)</div>
+            <div class="fa-sign-name">${escapeHtml(row.host_university)}</div>
+        </div>
+        <div class="fa-sign-divider"></div>
+        <div class="fa-sign">
+            <div class="fa-sign-img"></div>
+            <div class="fa-sign-line"></div>
+            <div class="fa-sign-label">Issued by</div>
+            <div class="fa-sign-name">Dr. Nalini Kanukurthy</div>
+            <div class="fa-sign-role">Founder &amp; Director</div>
+            <div class="fa-sign-org">KalaChain Creative Technologies</div>
+        </div>
+    </div>`;
+    }
     return `
     <div class="fa-signatures">
         <div class="fa-sign">
@@ -877,7 +914,7 @@
       <p class="fa-statement">Awarded to</p>
       <div class="fa-name">${escapeHtml(row.participant_name || "")}</div>
       <div class="fa-name-rule"></div>
-      <p class="fa-statement">for outstanding artistic presentation and merit in the</p>
+      <p class="fa-statement">for outstanding ${isPrizes(row) ? "performance" : "artistic presentation"} and merit in the</p>
       <p class="fa-event">${escapeHtml(row.event_name || "")}</p>
       ${faDisciplines(row)}
 

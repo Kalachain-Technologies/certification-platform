@@ -123,27 +123,32 @@ function buildVerificationLink(txHash) {
 // --- Sections ---
 // "main" certificates are Kalachain-branded. "fine_arts" certificates show the
 // host university at the top and Kalachain only as "Powered by" at the bottom.
+// "prizes" certificates use the same host-institution fields (without the art
+// fields) and are issued by Kalachain's founder alongside the institution.
 // Main records omit these columns entirely so the table defaults apply.
 // Only the evaluations table has artwork_category, so only evaluations pass
 // { artwork: true }; sending it for participants/resource persons fails the insert.
+const HOSTED_SECTIONS = ["fine_arts", "prizes"];
+const SECTION_NAMES = { fine_arts: "Fine Arts", prizes: "Prizes" };
 function sectionFields(body, { artwork = false } = {}) {
-  if (body.category !== "fine_arts") return { fields: {} };
+  if (!HOSTED_SECTIONS.includes(body.category)) return { fields: {} };
   const text = (v) => String(v || "").trim() || null;
+  const fineArts = body.category === "fine_arts";
   const hostUniversity = text(body.hostUniversity);
-  if (!hostUniversity) return { error: "Host University is required for Fine Arts certificates" };
+  if (!hostUniversity) return { error: `Host University is required for ${SECTION_NAMES[body.category]} certificates` };
   return {
     fields: {
-      category: "fine_arts",
+      category: body.category,
       host_university: hostUniversity,
       venue: text(body.venue),
-      art_disciplines: text(body.artDisciplines),
-      ...(artwork ? { artwork_category: text(body.artworkCategory) } : {}),
+      art_disciplines: fineArts ? text(body.artDisciplines) : null,
+      ...(artwork ? { artwork_category: fineArts ? text(body.artworkCategory) : null } : {}),
     },
   };
 }
 
-// Fine Arts certificates have no Resource Person line, so it is only required for Main.
-const needsResourcePerson = (body) => body.category !== "fine_arts";
+// Fine Arts / Prizes certificates have no Resource Person line, so it is only required for Main.
+const needsResourcePerson = (body) => !HOSTED_SECTIONS.includes(body.category);
 
 // --- Fine Arts branding: university logo + signature images, one record per
 // host university. The certificate page looks it up by host_university.

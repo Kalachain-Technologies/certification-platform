@@ -174,6 +174,13 @@
   body.fine-arts .phase-heading h2::before {
     content: "Fine Arts · "; color: var(--gold-700);
   }
+  /* Prizes uses the same host-institution layout as Fine Arts (body.fine-arts is
+     set for both), without the art-specific fields and the coordinator signature. */
+  body.prizes .phase-heading h2::before { content: "Prizes · "; }
+  body.prizes .art-only { display: none; }
+  .prizes-word { display: none; }
+  body.prizes .prizes-word { display: inline; }
+  body.prizes .fa-arts-word { display: none; }
   /* Fine Arts events are exhibitions: say "Event" instead of "Workshop" there,
      and the event name is typed in (no workshop/FDP dropdown). */
   .fa-word { display: none; }
@@ -392,6 +399,7 @@
     <div class="section-switch" role="tablist" aria-label="Certificate section">
       <button type="button" class="section-btn active" data-category="main">Main</button>
       <button type="button" class="section-btn" data-category="fine_arts">Fine Arts</button>
+      <button type="button" class="section-btn" data-category="prizes">Prizes</button>
       <button type="button" class="section-btn" data-category="team">Team</button>
     </div>
   </div>
@@ -403,7 +411,7 @@
     <button class="tab-btn" data-tab="tab-list-p2">Participants — Phase 2</button>
     <button class="tab-btn" data-tab="tab-register-rp">Add Resource Person</button>
     <button class="tab-btn" data-tab="tab-list-rp">Resource Persons</button>
-    <button class="tab-btn fa-tab" data-tab="tab-branding">University Branding</button>
+    <button class="tab-btn fa-tab" data-tab="tab-branding"><span class="fa-arts-word">University</span><span class="prizes-word">Institution</span> Branding</button>
     <button class="tab-btn team-tab" data-tab="tab-register-team">Issue Team Certificate</button>
     <button class="tab-btn team-tab" data-tab="tab-list-team">Team Certificates</button>
   </div>
@@ -430,7 +438,7 @@
             <label>Venue / City</label>
             <input type="text" id="venue" placeholder="e.g. Hyderabad">
           </div>
-          <div class="fa-only">
+          <div class="fa-only art-only">
             <label>Art Disciplines (optional)</label>
             <input type="text" id="artDisciplines" placeholder="e.g. Painting, Drawing, Sculpture">
           </div>
@@ -550,11 +558,11 @@
             <label>Venue / City</label>
             <input type="text" id="eval-venue" placeholder="e.g. Hyderabad">
           </div>
-          <div class="fa-only">
+          <div class="fa-only art-only">
             <label>Art Disciplines (optional)</label>
             <input type="text" id="eval-artDisciplines" placeholder="e.g. Painting, Drawing, Sculpture">
           </div>
-          <div class="full fa-only">
+          <div class="full fa-only art-only">
             <label>Artwork Category (optional)</label>
             <input type="text" id="eval-artworkCategory" placeholder="e.g. Painting">
           </div>
@@ -702,7 +710,7 @@
             <label>Venue / City</label>
             <input type="text" id="rp-venue" placeholder="e.g. Hyderabad">
           </div>
-          <div class="fa-only">
+          <div class="fa-only art-only">
             <label>Art Disciplines (optional)</label>
             <input type="text" id="rp-artDisciplines" placeholder="e.g. Painting, Drawing, Sculpture">
           </div>
@@ -797,8 +805,8 @@
     <div class="tab-section" id="tab-branding">
       <div class="phase-heading">
         <div>
-          <h2>University Branding</h2>
-          <div class="phase-sub">Logo and signatures shown on every Fine Arts certificate of this university, including ones already issued</div>
+          <h2><span class="fa-arts-word">University</span><span class="prizes-word">Institution</span> Branding</h2>
+          <div class="phase-sub"><span class="fa-arts-word">Logo and signatures shown on every Fine Arts certificate of this university, including ones already issued</span><span class="prizes-word">Logo and signature shown on every Prizes certificate of this institution, including ones already issued. "Issued by Dr. Nalini Kanukurthy, Founder &amp; Director, KalaChain Creative Technologies" is printed beside it automatically.</span></div>
         </div>
       </div>
 
@@ -810,18 +818,18 @@
             <input type="text" id="brand-hostUniversity" required placeholder="Type exactly as entered on the certificates">
           </div>
           <div class="full brand-upload" data-field="logo">
-            <label>University Logo (replaces the lotus icon)</label>
+            <label><span class="fa-arts-word">University Logo (replaces the lotus icon)</span><span class="prizes-word">Institution Logo</span></label>
             <div class="brand-preview">No logo</div>
             <input type="file" accept="image/png,image/jpeg,image/webp">
             <button type="button" class="link-btn" hidden>Remove</button>
           </div>
           <div class="brand-upload" data-field="signatorySignature">
-            <label>Signature — Authorised Signatory</label>
+            <label>Signature — Authorised Signatory<span class="prizes-word"> of the Institution</span></label>
             <div class="brand-preview">No signature</div>
             <input type="file" accept="image/png,image/jpeg,image/webp">
             <button type="button" class="link-btn" hidden>Remove</button>
           </div>
-          <div class="brand-upload" data-field="coordinatorSignature">
+          <div class="brand-upload art-only" data-field="coordinatorSignature">
             <label>Signature — Exhibition / Programme Coordinator</label>
             <div class="brand-preview">No signature</div>
             <input type="file" accept="image/png,image/jpeg,image/webp">
@@ -955,6 +963,9 @@
   // lists show and what gets saved with each new certificate.
   let currentCategory = "main";
   const sectionRerenderers = [];
+  // Fine Arts and Prizes are both host-institution branded and share the same forms.
+  const HOSTED_SECTIONS = ["fine_arts", "prizes"];
+  const isHostedSection = () => HOSTED_SECTIONS.includes(currentCategory);
 
   function inCurrentSection(row) {
     return (row.category || "main") === currentCategory;
@@ -962,14 +973,15 @@
 
   // Extra payload fields for the current section. prefix is "" / "eval-" / "rp-".
   function sectionPayload(prefix) {
-    if (currentCategory !== "fine_arts") return {};
+    if (!isHostedSection()) return {};
     const value = id => (document.getElementById(`${prefix}${id}`)?.value || "").trim();
+    const fineArts = currentCategory === "fine_arts"; // art fields are hidden in Prizes
     return {
-      category: "fine_arts",
+      category: currentCategory,
       hostUniversity: value("hostUniversity"),
       venue: value("venue"),
-      artDisciplines: value("artDisciplines"),
-      artworkCategory: value("artworkCategory"),
+      artDisciplines: fineArts ? value("artDisciplines") : "",
+      artworkCategory: fineArts ? value("artworkCategory") : "",
       // Resource Person / Theme / Collaborating fields are hidden in Fine Arts.
       workshopBy: "",
       theme: "",
@@ -982,18 +994,19 @@
   }
 
   function setSection(category) {
-    currentCategory = ["fine_arts", "team"].includes(category) ? category : "main";
-    document.body.classList.toggle("fine-arts", currentCategory === "fine_arts");
+    currentCategory = ["fine_arts", "prizes", "team"].includes(category) ? category : "main";
+    document.body.classList.toggle("fine-arts", isHostedSection());
+    document.body.classList.toggle("prizes", currentCategory === "prizes");
     document.body.classList.toggle("team", currentCategory === "team");
     // Team has its own tabs; move to a tab that exists in the chosen section.
     const activeTeamTab = !!document.querySelector(".tab-btn.team-tab.active");
     if (currentCategory === "team" && !activeTeamTab) showTab("tab-register-team");
     if (currentCategory !== "team" && activeTeamTab) showTab("tab-register-p1");
-    if (currentCategory !== "fine_arts" && document.querySelector(".tab-btn.fa-tab.active")) showTab("tab-register-p1");
+    if (!isHostedSection() && document.querySelector(".tab-btn.fa-tab.active")) showTab("tab-register-p1");
     document.querySelectorAll(".section-btn").forEach(b =>
       b.classList.toggle("active", b.dataset.category === currentCategory));
     document.querySelectorAll(".fa-required").forEach(input => {
-      input.required = currentCategory === "fine_arts";
+      input.required = isHostedSection();
     });
     document.querySelectorAll(".main-required").forEach(input => {
       input.required = currentCategory === "main";
@@ -1034,7 +1047,7 @@
   // Fine Arts: the workshop/FDP dropdown is hidden and the event name is typed
   // in directly (getEventTitle reads the text box when the select is "Other").
   function applyEventInputMode() {
-    const fineArts = currentCategory === "fine_arts";
+    const fineArts = isHostedSection();
     document.querySelectorAll(".event-title-select").forEach(select => {
       const other = document.getElementById(select.dataset.other);
       if (fineArts) {
@@ -1196,7 +1209,7 @@ async function requireAuth() {
     const workshopDate = document.getElementById("workshopDate").value;
     const workshopEndDate = document.getElementById("workshopEndDate").value;
     if (workshopEndDate && workshopDate && workshopEndDate < workshopDate) {
-      const word = currentCategory === "fine_arts" ? "Event" : "Workshop";
+      const word = isHostedSection() ? "Event" : "Workshop";
       errorEl.textContent = `${word} End Date cannot be before ${word} Date.`;
       return;
     }
@@ -1526,8 +1539,8 @@ async function requireAuth() {
       programmeTitle: document.getElementById("rp-programmeTitle").value,
       programmeDate,
       programmeEndDate,
-      // No audio feedback on Fine Arts appreciation certificates.
-      audioFeedbackUrl: currentCategory === "fine_arts" ? "" : document.getElementById("rp-audioUrl").value,
+      // No audio feedback on Fine Arts / Prizes appreciation certificates.
+      audioFeedbackUrl: isHostedSection() ? "" : document.getElementById("rp-audioUrl").value,
       ...sectionPayload("rp-"),
     };
 
